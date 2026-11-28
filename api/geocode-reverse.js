@@ -48,43 +48,119 @@ function parseNum(v, min, max) {
 }
 
 async function reverseGeocode(lat, lon) {
-  // zoom 18 = building-level detail; addressdetails=1 returns structured parts.
-  const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
-    encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) +
-    "&zoom=18&addressdetails=1";
-  const r = await fetchWithTimeout(url, {}, 12000);
-  const text = await r.text().catch(() => "");
-  if (r.status === 404) return { ok: true, data: null, note: "No address found at this coordinate" };
-  if (r.status !== 200) return { ok: false, detail: `Nominatim responded HTTP ${r.status}` };
-  let data;
-  try { data = JSON.parse(text); } catch { return { ok: false, detail: "Invalid Nominatim response" }; }
+  // Primary: BigDataCloud reverse-geocode-client — key-free, no auth, reliable
+  // server-side. Fallback: OpenStreetMap Nominatim (key-free, stricter usage).
+  const errors = [];
 
-  const a = data.address || {};
-  // Normalize known fields; keep any extras.
-  const out = {
-    displayName: data.display_name || "",
-    osmType: data.osm_type || "",
-    osmId: data.osm_id != null ? data.osm_id : "",
-    placeId: data.place_id != null ? data.place_id : "",
-    houseNumber: a.house_number || "",
-    road: a.road || "",
-    neighbourhood: a.neighbourhood || a.suburb || a.hamlet || "",
-    city: a.city || a.town || a.village || a.municipality || "",
-    county: a.county || "",
-    state: a.state || "",
-    stateDistrict: a.state_district || "",
-    postcode: a.postcode || "",
-    country: a.country || "",
-    countryCode: a.country_code || "",
-    lat: data.lat != null ? data.lat : String(lat),
-    lon: data.lon != null ? data.lon : String(lon),
-    boundingBox: (Array.isArray(data.boundingbox) && data.boundingbox.length === 4)
-      ? data.boundingbox : [],
-    type: data.type || "",
-    category: data.category || "",
-    raw: Object.keys(a).length,
+  // --- Primary: BigDataCloud ---
+  try {
+    const url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+      encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=en";
+    const r = await fetchWithTimeout(url, {}, 12000);
+    const text = await r.text().catch(() => "");
+    if (r.status === 200) {
+      let data;
+      try { data = JSON.parse(text); } catch { errors.push("BigDataCloud: invalid response"); }
+      if (data) {
+        const out = normalizeBigDataCloud(data, lat, lon);
+        if (out && (out.displayName || out.country || out.city)) {
+          return { ok: true, data: out, source: "BigDataCloud" };
+        }
+        errors.push("BigDataCloud: no address data");
+      }
+    } else {
+      errors.push("BigDataCloud: HTTP " + r.status);
+    }
+  } catch (e) {
+    errors.push("BigDataCloud: " + (e && e.name === "AbortError" ? "timeout" : "network"));
+  }
+
+  // --- Fallback: Nominatim ---
+  try {
+    const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+      encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) +
+      "&zoom=18&addressdetails=1";
+    const r = await fetchWithTimeout(url, {}, 12000);
+    const text = await r.text().catch(() => "");
+    if (r.status === 404) return { ok: true, data: null, note: "No address found at this coordinate", source: "Nominatim" };
+    if (r.status !== 200) { errors.push("Nominatim: HTTP " + r.status); }
+    else {
+      let data;
+      try { data = JSON.parse(text); } catch { errors.push("Nominatim: invalid response"); }
+      if (data) {
+        const a = data.address || {};
+        const out = {
+          displayName: data.display_name || "",
+          osmType: data.osm_type || "",
+          osmId: data.osm_id != null ? data.osm_id : "",
+          placeId: data.place_id != null ? data.place_id : "",
+          houseNumber: a.house_number || "",
+          road: a.road || "",
+          neighbourhood: a.neighbourhood || a.suburb || a.hamlet || "",
+          city: a.city || a.town || a.village || a.municipality || "",
+          county: a.county || "",
+          state: a.state || "",
+          stateDistrict: a.state_district || "",
+          postcode: a.postcode || "",
+          country: a.country || "",
+          countryCode: a.country_code || "",
+          lat: data.lat != null ? data.lat : String(lat),
+          lon: data.lon != null ? data.lon : String(lon),
+          boundingBox: (Array.isArray(data.boundingbox) && data.boundingbox.length === 4)
+            ? data.boundingbox : [],
+          type: data.type || "",
+          category: data.category || "",
+          raw: Object.keys(a).length,
+        };
+        if (out.displayName || out.country || out.city) {
+          return { ok: true, data: out, source: "Nominatim" };
+        }
+        errors.push("Nominatim: no address data");
+      }
+    }
+  } catch (e) {
+    errors.push("Nominatim: " + (e && e.name === "AbortError" ? "timeout" : "network"));
+  }
+
+  return { ok: false, detail: errors.join(" · ") || "Geocode failed" };
+}
+
+// Normalize a BigDataCloud reverse-geocode-client response into our shape.
+function normalizeBigDataCloud(d, lat, lon) {
+  const li = d.localityInfo || {};
+  const grab = (obj) => (obj && typeof obj === "object" && obj.name) ? obj.name : "";
+  const road = grab(li.road) || grab(li.thoroughfare) || "";
+  const houseNumber = grab(li.houseNumber) || "";
+  const neighbourhood = grab(li.neighbourhood) || grab(li.subLocality) || grab(li.locality) || "";
+  const city = d.city || grab(li.city) || d.locality || grab(li.locality) || "";
+  const state = d.principalSubdivision || grab(li.administrativeArea) || "";
+  const county = grab(li.county) || "";
+  const postcode = d.localityInfo && d.localityInfo.postcode ? grab(d.localityInfo.postcode) : (d.postcode || "");
+  const country = d.countryName || "";
+  const countryCode = d.countryCode || "";
+  const parts = [houseNumber, road, neighbourhood, city, state, postcode, country].filter(Boolean);
+  return {
+    displayName: d.localityInfoSummary || (parts.length ? parts.join(", ") : ""),
+    osmType: "",
+    osmId: "",
+    placeId: "",
+    houseNumber,
+    road,
+    neighbourhood,
+    city,
+    county,
+    state,
+    stateDistrict: "",
+    postcode,
+    country,
+    countryCode,
+    lat: d.latitude != null ? String(d.latitude) : String(lat),
+    lon: d.longitude != null ? String(d.longitude) : String(lon),
+    boundingBox: [],
+    type: d.localityType || "",
+    category: "",
+    raw: Object.keys(d).length,
   };
-  return { ok: true, data: out };
 }
 
 async function handler(req, res) {
@@ -136,6 +212,7 @@ async function handler(req, res) {
     lat, lon,
     status,
     note: result.note || "",
+    source: result.source || "",
     address: result.data,
     durationMs,
   });
