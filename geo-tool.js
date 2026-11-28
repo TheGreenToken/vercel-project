@@ -79,6 +79,14 @@
   function renderResults() {
     const d = currentData;
     if (!d) { gridBody.innerHTML = ''; resultsCount.textContent = ''; return; }
+
+    // No address resolved — show a clear empty state, not a grid of dashes.
+    if (!d.address || (!d.address.displayName && !d.address.country && !d.address.city)) {
+      gridBody.innerHTML = '<div class="table-empty">// no address resolved at this coordinate</div>';
+      resultsCount.textContent = d.note || 'No address found';
+      return;
+    }
+
     const cells = buildCells(d);
     gridBody.innerHTML = '';
     cells.forEach(c => {
@@ -99,6 +107,18 @@
       cell.innerHTML = `
         <div class="ip-cell-label">Full Address</div>
         <div class="ip-cell-val mono-break">${esc(d.address.displayName)}</div>
+      `;
+      gridBody.appendChild(cell);
+    }
+
+    // source badge
+    if (d.source) {
+      const cell = document.createElement('div');
+      cell.className = 'ip-cell';
+      cell.style.gridColumn = '1/-1';
+      cell.innerHTML = `
+        <div class="ip-cell-label">Data Source</div>
+        <div class="ip-cell-val"><span class="badge">${esc(d.source)}</span></div>
       `;
       gridBody.appendChild(cell);
     }
