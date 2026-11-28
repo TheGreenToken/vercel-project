@@ -330,7 +330,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:48px;display:flex;al
 <body>
 <footer class="footer">
   <div class="footer-left">mono · OSINT Toolkit</div>
-  <div class="footer-right">Email · Exposure · IP · Domain · Username · File <span>v2.0</span></div>
+  <div class="footer-right">Email · Exposure · IP · Domain · Username · File · Geo <span>v2.0</span></div>
 </footer>
 
 <div class="wrap">
@@ -357,7 +357,8 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:48px;display:flex;al
       <div class="hero-chip"><b>03</b> Exposure Search</div>
       <div class="hero-chip"><b>04</b> IP / Host · Domain · Username</div>
       <div class="hero-chip"><b>05</b> File Metadata</div>
-      <div class="hero-chip"><b>06</b> Export-ready</div>
+      <div class="hero-chip"><b>06</b> Coordinates → Address</div>
+      <div class="hero-chip"><b>07</b> Export-ready</div>
     </div>
   </div>
 
@@ -370,6 +371,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:48px;display:flex;al
     <button class="tool-tab" id="toolTabDomain" type="button" data-tool="domain">Domain</button>
     <button class="tool-tab" id="toolTabUsername" type="button" data-tool="username">Username</button>
     <button class="tool-tab" id="toolTabFile" type="button" data-tool="file">File Metadata</button>
+    <button class="tool-tab" id="toolTabGeo" type="button" data-tool="geo">Coordinates → Address</button>
     <button class="tool-tab" id="toolTabHistory" type="button" data-tool="history">Activity</button>
   </div>
 
@@ -1056,6 +1058,84 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:48px;display:flex;al
     </div>
   </div>
 
+  <div class="tool-panel" id="toolGeo">
+    <div class="panel input-section">
+      <div class="divider"><div class="divider-label">Reverse Geocode</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Coordinates (Latitude, Longitude)</div>
+        <div class="depth-bar">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">lat -90..90 · lon -180..180</span>
+        </div>
+      </div>
+      <div class="input-row" style="flex-wrap:wrap">
+        <div class="input-at" style="border-right:none;border-right:1px solid var(--border);">lat</div>
+        <input type="text" id="geoLat" placeholder="52.5200"
+               autocomplete="off" spellcheck="false" autocapitalize="none" inputmode="decimal"
+               maxlength="12" style="flex:1 1 120px;" />
+        <div class="input-at" style="border-left:1px solid var(--border);border-right:1px solid var(--border);">lon</div>
+        <input type="text" id="geoLon" placeholder="13.4050"
+               autocomplete="off" spellcheck="false" autocapitalize="none" inputmode="decimal"
+               maxlength="12" style="flex:1 1 120px;" />
+        <button class="btn-scan" id="geoScanBtn" type="button"><span>Resolve</span></button>
+      </div>
+      <div class="hint">// converts latitude/longitude into a structured street address via OpenStreetMap</div>
+
+      <div class="progress-block" id="geoProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="geoStatusText">Initializing...</div>
+          <div class="progress-pct" id="geoPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="geoProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="geoSubFill"></div></div>
+        <div class="log-block" id="geoLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="geoErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="geoErrorMsg"></span>
+        <div id="geoErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="geoResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="geoAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">GEO</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="geoTarget"></span></div>
+          <div class="profile-meta" id="geoMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="geoStat1">—</div>
+            <div class="stat-label">Latitude</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="geoStat2">—</div>
+            <div class="stat-label">Longitude</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Resolved Address</div></div>
+      <div class="results-head">
+        <div class="results-title">Address Report</div>
+        <div class="results-count" id="geoResultsCount"></div>
+      </div>
+      <div class="ip-report">
+        <div class="ip-grid" id="geoGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="geoBtnCopy" type="button">&#x2398; <span id="geoLblCopy">Copy</span></button>
+        <button class="btn" id="geoBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="geoBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="geoBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="geoBtnNew" type="button">&#x21BA; New Search</button>
+      </div>
+    </div>
+  </div>
+
   <div class="tool-panel" id="toolHistory">
     <div class="panel input-section">
       <div class="divider"><div class="divider-label">Activity Log</div></div>
@@ -1085,6 +1165,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:48px;display:flex;al
 <script src="/domain-tool.js" defer></script>
 <script src="/username-tool.js" defer></script>
 <script src="/file-tool.js" defer></script>
+<script src="/geo-tool.js" defer></script>
 <script src="/history-tool.js" defer></script>
 </body>
 </html>
