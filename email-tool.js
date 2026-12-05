@@ -14,16 +14,16 @@
   const TOOL_PATHS = { home: '/', github: '/github-to-email', email: '/emailbreach', exposure: '/exposure-check', ipExposure: '/ip-exposure', ip: '/ip-lookup', domain: '/domain-lookup', username: '/username-search', file: '/file-metadata', geo: '/geo-to-address', history: '/activity' };
   const PATH_TO_TOOL = Object.fromEntries(Object.entries(TOOL_PATHS).map(([k, p]) => [p, k]));
   const TOOL_META = {
-    github:     { title: 'GitHub OSINT',           cat: 'Recon', icon: '⌘', desc: 'Scan public GitHub profiles for email intelligence.',                tags: ['Key-free', 'Public data', 'Export-ready'],             quick: ['Fast / Deep', 'Public only', 'Live progress'] },
-    email:      { title: 'Email Breach',           cat: 'Leaks',  icon: '✉', desc: 'Check an email address across breach databases.',                   tags: ['119 sources', 'Key-free', 'Export-ready'],             quick: ['119 sources', 'Live lookups', 'Paginated'] },
-    exposure:   { title: 'Exposure Check',         cat: 'Leaks',  icon: '⚠', desc: 'Search leaked credentials tied to an email address.',               tags: ['Web-scraped', 'Key-free', 'Export-ready'],             quick: ['Max pages', 'Credentials', 'Live progress'] },
-    ipExposure: { title: 'IP Exposure',            cat: 'Leaks',  icon: '⛨', desc: 'Find leaked credentials tied to an IP address.',                   tags: ['Web-scraped', 'Key-free', 'Export-ready'],             quick: ['Max pages', 'Credentials', 'Live progress'] },
-    ip:         { title: 'IP / Host Lookup',       cat: 'Location', icon: '◎', desc: 'Geolocate and investigate any IP address or host.',                tags: ['World map', 'CDN detect', 'Export-ready'],             quick: ['210 countries', 'CDN aware', 'Multi-IP'] },
-    domain:     { title: 'Domain Lookup',          cat: 'Recon',  icon: '⌁', desc: 'Resolve registration, DNS and certificates for a domain.',         tags: ['WHOIS', 'DNS', 'Certs'],                              quick: ['WHOIS', 'DNS records', 'TLS certs'] },
-    username:   { title: 'Username Search',        cat: 'Recon',  icon: '⌥', desc: 'Find where a username is used across the web.',                    tags: ['Multi-source', 'Key-free', 'Export-ready'],            quick: ['Multi-source', 'Live', 'Export'] },
-    file:       { title: 'File Metadata',          cat: 'Files',  icon: '▤', desc: 'Extract hashes, EXIF and forensics from any file.',                tags: ['6 hashes', 'EXIF', 'Export-ready'],                    quick: ['6 hashes', 'EXIF / GPS', 'Drag & drop'] },
-    geo:        { title: 'Coordinates → Address',  cat: 'Location', icon: '⊕', desc: 'Turn latitude and longitude into a structured street address.',    tags: ['Key-free', 'Multi-source', 'Export-ready'],             quick: ['Key-free', 'Multi-source', 'Export'] },
-    history:    { title: 'Activity Log',           cat: 'History', icon: '≡', desc: 'Your lookup activity, all in one place.',                           tags: ['Per-user', 'Neon-backed', 'Live'],                     quick: ['Per-user', 'Neon-backed', 'Re-scan'] },
+    github:     { title: 'GitHub OSINT',           cat: 'recon', icon: '⌘', desc: 'Scan public GitHub profiles for email intelligence.',                tags: ['Key-free', 'Public data', 'Export'],             quick: ['Fast / Deep', 'Public only', 'Live progress'] },
+    email:      { title: 'Email Breach',           cat: 'leaks',  icon: '✉', desc: 'Check an email address across breach databases.',                   tags: ['119 sources', 'Key-free', 'Export'],             quick: ['119 sources', 'Live lookups', 'Paginated'] },
+    exposure:   { title: 'Exposure Check',         cat: 'leaks',  icon: '⚠', desc: 'Search leaked credentials tied to an email address.',               tags: ['Web-scraped', 'Key-free', 'Export'],             quick: ['Max pages', 'Credentials', 'Live progress'] },
+    ipExposure: { title: 'IP Exposure',            cat: 'leaks',  icon: '⛨', desc: 'Find leaked credentials tied to an IP address.',                   tags: ['Web-scraped', 'Key-free', 'Export'],             quick: ['Max pages', 'Credentials', 'Live progress'] },
+    ip:         { title: 'IP / Host Lookup',       cat: 'location', icon: '◎', desc: 'Geolocate and investigate any IP address or host.',                tags: ['World map', 'CDN detect', 'Export'],             quick: ['210 countries', 'CDN aware', 'Multi-IP'] },
+    domain:     { title: 'Domain Lookup',          cat: 'recon',  icon: '⌁', desc: 'Resolve registration, DNS and certificates for a domain.',         tags: ['WHOIS', 'DNS', 'Certs'],                              quick: ['WHOIS', 'DNS records', 'TLS certs'] },
+    username:   { title: 'Username Search',        cat: 'recon',  icon: '⌥', desc: 'Find where a username is used across the web.',                    tags: ['Multi-source', 'Key-free', 'Export'],            quick: ['Multi-source', 'Live', 'Export'] },
+    file:       { title: 'File Metadata',          cat: 'files',  icon: '▤', desc: 'Extract hashes, EXIF and forensics from any file.',                tags: ['6 hashes', 'EXIF', 'Export'],                    quick: ['6 hashes', 'EXIF / GPS', 'Drag and drop'] },
+    geo:        { title: 'Coordinates to Address',  cat: 'location', icon: '⊕', desc: 'Turn latitude and longitude into a structured street address.',    tags: ['Key-free', 'Multi-source', 'Export'],             quick: ['Key-free', 'Multi-source', 'Export'] },
+    history:    { title: 'Activity Log',           cat: 'history', icon: '≡', desc: 'Your lookup activity, all in one place.',                           tags: ['Per-user', 'Neon-backed', 'Live'],                     quick: ['Per-user', 'Neon-backed', 'Re-scan'] },
   };
   function normHash(h) { return (h || '').replace(/^#/, '').replace(/\/+$/, '') || '/'; }
   function toolFromHash() { return PATH_TO_TOOL[normHash(window.location.hash)] || null; }
@@ -48,7 +48,7 @@
       const quick = $('toolPageQuick'); if (quick) quick.innerHTML = meta.quick.map(q => '<span class="quick-item"><b>·</b> ' + q + '</span>').join('');
       const actions = $('toolPageActions');
       if (actions) {
-        actions.innerHTML = '<a class="tool-page-action" href="#/">← Toolkit</a>'
+        actions.innerHTML = '<a class="tool-page-action" href="#/">Toolkit</a>'
           + '<a class="tool-page-action ghost" href="#/activity">Activity</a>';
       }
       document.title = 'mono. — ' + meta.title;
@@ -89,19 +89,19 @@
     if (!grid) return;
     const loading = $('toolkitLoading');
     const empty = $('toolkitEmpty');
-    const cards = Array.from(grid.querySelectorAll('.tool-card'));
+    const items = Array.from(grid.querySelectorAll('.tool-index'));
 
     // loading skeleton flash
     if (loading) { loading.style.display = ''; }
-    cards.forEach(c => { c.style.display = 'none'; c.classList.remove('re-enter'); });
+    items.forEach(c => { c.style.display = 'none'; c.classList.remove('re-enter'); });
     if (empty) empty.style.display = 'none';
 
-    // simulate a quick load so the skeleton state is visible, then settle
+    // a brief skeleton so the loading state is visible, then settle
     try {
       setTimeout(() => {
         if (loading) loading.style.display = 'none';
         let visible = 0;
-        cards.forEach(c => {
+        items.forEach(c => {
           const show = cat === 'all' || c.dataset.cat === cat;
           c.style.display = show ? '' : 'none';
           if (show) { c.classList.add('re-enter'); visible++; }
@@ -110,12 +110,12 @@
       }, 260);
     } catch (_) {
       if (loading) loading.style.display = 'none';
-      cards.forEach(c => {
+      items.forEach(c => {
         const show = cat === 'all' || c.dataset.cat === cat;
         c.style.display = show ? '' : 'none';
         if (show) c.classList.add('re-enter');
       });
-      if (empty) empty.style.display = cards.length === 0 ? '' : 'none';
+      if (empty) empty.style.display = items.length === 0 ? '' : 'none';
     }
   }
   function resetToolkitFilter() {

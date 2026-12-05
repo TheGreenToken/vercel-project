@@ -3,74 +3,70 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="mono — GitHub OSINT. Scan public GitHub profiles for email intelligence.">
+<meta name="description" content="mono — an OSINT toolkit. Clean, key-free, export-ready intelligence workflows from one interface.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=()">
-<title>mono. — GitHub OSINT</title>
+<title>mono — OSINT toolkit</title>
 <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
 <link rel="alternate icon" href="/images/mono-mark.png?v=5" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <footer class="footer">
-  <div class="footer-left">mono · OSINT Toolkit</div>
-  <div class="footer-right"><a href="#/emailbreach">Email</a> · <a href="#/exposure-check">Exposure</a> · <a href="#/ip-lookup">IP</a> · <a href="#/domain-lookup">Domain</a> · <a href="#/username-search">Username</a> · <a href="#/file-metadata">File</a> · <a href="#/geo-to-address">Geo</a> <span>v2.0</span></div>
+  <div class="footer-left">mono, an OSINT toolkit</div>
+  <div class="footer-right"><a href="#/emailbreach">Email</a> <a href="#/exposure-check">Exposure</a> <a href="#/ip-lookup">IP</a> <a href="#/domain-lookup">Domain</a> <a href="#/username-search">Username</a> <a href="#/file-metadata">File</a> <a href="#/geo-to-address">Geo</a><span>v2.0</span></div>
 </footer>
 
 <div class="wrap">
   <div class="auth-bar" id="authBar">
-    <div class="brand-mark">mono.<span>OSINT</span></div>
+    <a class="brand-mark" href="#/">mono<span>/osint</span></a>
     <div class="auth-right">
       <div class="auth-user" id="authUser">
         <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
         <span class="auth-name" id="authName"></span>
-        <button class="auth-logout-btn" id="logoutBtn" type="button">Logout</button>
+        <button class="auth-logout-btn" id="logoutBtn" type="button">Log out</button>
       </div>
-      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Login with Discord</button>
+      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Log in with Discord</button>
     </div>
   </div>
 
   <!-- ============ HOME PAGE ============ -->
   <div class="tool-panel" id="toolHome">
     <div class="home-hero">
-      <div class="home-ambient" aria-hidden="true">
-        <div class="home-ambient-grid"></div>
-        <div class="home-ambient-glow"></div>
-        <div class="home-ambient-orbit">
-          <span></span><span></span><span></span>
-        </div>
+      <div class="home-eyebrow"><span class="dot"></span>Open-source intelligence, run defensively</div>
+
+      <div class="home-identity">
+        <span class="word">mono</span>
+        <span class="tag">field console</span>
       </div>
-      <div class="home-hero-content">
-        <div class="home-eyebrow"><span class="home-dot"></span>Open Source Intelligence · Defensive</div>
-        <div class="home-logo"><span class="brand">mono.</span><span class="home-logo-tag">OSINT</span></div>
-        <div class="home-logo-underline"></div>
-        <div class="home-tagline">A focused OSINT multitool. Run clean, export-ready intelligence workflows — key-free — from one interface built for real research.</div>
-        <div class="home-cta">
-          <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Browse the toolkit <span class="home-cta-arr">→</span></a>
-          <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Login with Discord</button>
-        </div>
-        <div class="home-stats">
-          <div class="home-stat"><div class="home-stat-num">10</div><div class="home-stat-label">Tools</div></div>
-          <div class="home-stat-sep"></div>
-          <div class="home-stat"><div class="home-stat-num">0</div><div class="home-stat-label">API keys</div></div>
-          <div class="home-stat-sep"></div>
-          <div class="home-stat"><div class="home-stat-num">119</div><div class="home-stat-label">Breach sources</div></div>
-          <div class="home-stat-sep"></div>
-          <div class="home-stat"><div class="home-stat-num">210</div><div class="home-stat-label">Countries mapped</div></div>
-          <div class="home-stat-sep"></div>
-          <div class="home-stat"><div class="home-stat-num">3</div><div class="home-stat-label">Export formats</div></div>
-        </div>
+      <p class="home-lede">A focused OSINT toolkit. Run clean, export-ready intelligence workflows, key-free, from one interface built for real research.</p>
+
+      <div class="home-cta">
+        <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Open the toolkit</a>
+        <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Log in with Discord</button>
+      </div>
+
+      <div class="home-stats">
+        <div class="home-stat"><div class="home-stat-num">10</div><div class="home-stat-label">Tools</div></div>
+        <div class="home-stat-sep"></div>
+        <div class="home-stat"><div class="home-stat-num">0</div><div class="home-stat-label">API keys</div></div>
+        <div class="home-stat-sep"></div>
+        <div class="home-stat"><div class="home-stat-num">119</div><div class="home-stat-label">Breach sources</div></div>
+        <div class="home-stat-sep"></div>
+        <div class="home-stat"><div class="home-stat-num">210</div><div class="home-stat-label">Countries mapped</div></div>
+        <div class="home-stat-sep"></div>
+        <div class="home-stat"><div class="home-stat-num">3</div><div class="home-stat-label">Export formats</div></div>
       </div>
     </div>
 
     <div class="home-section" id="homeToolkit">
       <div class="home-section-head">
         <div class="home-section-title">The toolkit</div>
-        <div class="home-section-sub">Filter by category, then open a tool for its dedicated workspace.</div>
+        <div class="home-section-sub">Filter by category, then open a tool for its own workspace.</div>
       </div>
       <div class="toolkit-filter" id="toolkitFilter" role="tablist" aria-label="Filter tools by category">
         <button class="filter-tab active" data-cat="all" type="button">All <span class="filter-count">10</span></button>
@@ -82,77 +78,133 @@
       </div>
       <div class="tool-grid" id="toolGrid">
         <div class="toolkit-loading" id="toolkitLoading" aria-hidden="true">
-          <div class="skel tool-card" style="min-height:184px"></div>
-          <div class="skel tool-card" style="min-height:184px"></div>
-          <div class="skel tool-card" style="min-height:184px"></div>
-          <div class="skel tool-card" style="min-height:184px"></div>
-          <div class="skel tool-card" style="min-height:184px"></div>
-          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
         </div>
-        <a class="tool-card" data-cat="recon" href="#/github-to-email">
-          <div class="tool-card-head"><div class="tool-card-icon">⌘</div><span class="tool-card-no">01</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">GitHub OSINT</div>
-          <div class="tool-card-desc">Scan public GitHub profiles for email intelligence.</div>
-          <div class="tool-card-tags"><span>Key-free</span><span>Public data</span><span>Export</span></div>
+        <a class="tool-index" data-cat="recon" href="#/github-to-email">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⌘</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">GitHub OSINT</div>
+              <div class="tool-index-desc">Scan public GitHub profiles for email intelligence.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Key-free</span><span>Public data</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="leaks" href="#/emailbreach">
-          <div class="tool-card-head"><div class="tool-card-icon">✉</div><span class="tool-card-no">02</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Email Breach</div>
-          <div class="tool-card-desc">Check an email across breach databases.</div>
-          <div class="tool-card-tags"><span>119 sources</span><span>Key-free</span><span>Export</span></div>
+        <a class="tool-index" data-cat="leaks" href="#/emailbreach">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">✉</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Email Breach</div>
+              <div class="tool-index-desc">Check an email across breach databases.</div>
+            </div>
+            <div class="tool-index-cat">leaks</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>119 sources</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="leaks" href="#/exposure-check">
-          <div class="tool-card-head"><div class="tool-card-icon">⚠</div><span class="tool-card-no">03</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Exposure Check</div>
-          <div class="tool-card-desc">Find leaked credentials tied to an email.</div>
-          <div class="tool-card-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
+        <a class="tool-index" data-cat="leaks" href="#/exposure-check">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⚠</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Exposure Check</div>
+              <div class="tool-index-desc">Find leaked credentials tied to an email.</div>
+            </div>
+            <div class="tool-index-cat">leaks</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="leaks" href="#/ip-exposure">
-          <div class="tool-card-head"><div class="tool-card-icon">⛨</div><span class="tool-card-no">04</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">IP Exposure</div>
-          <div class="tool-card-desc">Find leaked credentials tied to an IP address.</div>
-          <div class="tool-card-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
+        <a class="tool-index" data-cat="leaks" href="#/ip-exposure">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⛨</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">IP Exposure</div>
+              <div class="tool-index-desc">Find leaked credentials tied to an IP address.</div>
+            </div>
+            <div class="tool-index-cat">leaks</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="location" href="#/ip-lookup">
-          <div class="tool-card-head"><div class="tool-card-icon">◎</div><span class="tool-card-no">05</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">IP / Host Lookup</div>
-          <div class="tool-card-desc">Geolocate and investigate any IP or host.</div>
-          <div class="tool-card-tags"><span>World map</span><span>CDN detect</span><span>Export</span></div>
+        <a class="tool-index" data-cat="location" href="#/ip-lookup">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">◎</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">IP / Host Lookup</div>
+              <div class="tool-index-desc">Geolocate and investigate any IP or host.</div>
+            </div>
+            <div class="tool-index-cat">location</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>World map</span><span>CDN detect</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="location" href="#/geo-to-address">
-          <div class="tool-card-head"><div class="tool-card-icon">⊕</div><span class="tool-card-no">09</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Coordinates → Address</div>
-          <div class="tool-card-desc">Turn latitude and longitude into an address.</div>
-          <div class="tool-card-tags"><span>Key-free</span><span>Multi-source</span><span>Export</span></div>
+        <a class="tool-index" data-cat="location" href="#/geo-to-address">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⊕</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Coordinates to Address</div>
+              <div class="tool-index-desc">Turn latitude and longitude into an address.</div>
+            </div>
+            <div class="tool-index-cat">location</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Key-free</span><span>Multi-source</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="recon" href="#/domain-lookup">
-          <div class="tool-card-head"><div class="tool-card-icon">⌁</div><span class="tool-card-no">06</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Domain Lookup</div>
-          <div class="tool-card-desc">Registration, DNS and certificates for a domain.</div>
-          <div class="tool-card-tags"><span>WHOIS</span><span>DNS</span><span>Certs</span></div>
+        <a class="tool-index" data-cat="recon" href="#/domain-lookup">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⌁</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Domain Lookup</div>
+              <div class="tool-index-desc">Registration, DNS and certificates for a domain.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>WHOIS</span><span>DNS</span><span>Certs</span></div>
         </a>
-        <a class="tool-card" data-cat="recon" href="#/username-search">
-          <div class="tool-card-head"><div class="tool-card-icon">⌥</div><span class="tool-card-no">07</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Username Search</div>
-          <div class="tool-card-desc">Where a username is used across the web.</div>
-          <div class="tool-card-tags"><span>Multi-source</span><span>Key-free</span><span>Export</span></div>
+        <a class="tool-index" data-cat="recon" href="#/username-search">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">⌥</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Username Search</div>
+              <div class="tool-index-desc">Where a username is used across the web.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Multi-source</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="files" href="#/file-metadata">
-          <div class="tool-card-head"><div class="tool-card-icon">▤</div><span class="tool-card-no">08</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">File Metadata</div>
-          <div class="tool-card-desc">Hashes, EXIF and forensics from any file.</div>
-          <div class="tool-card-tags"><span>6 hashes</span><span>EXIF</span><span>Export</span></div>
+        <a class="tool-index" data-cat="files" href="#/file-metadata">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">▤</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">File Metadata</div>
+              <div class="tool-index-desc">Hashes, EXIF and forensics from any file.</div>
+            </div>
+            <div class="tool-index-cat">files</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>6 hashes</span><span>EXIF</span><span>Export</span></div>
         </a>
-        <a class="tool-card" data-cat="history" href="#/activity">
-          <div class="tool-card-head"><div class="tool-card-icon">≡</div><span class="tool-card-no">10</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Activity Log</div>
-          <div class="tool-card-desc">Your lookup activity, all in one place.</div>
-          <div class="tool-card-tags"><span>Per-user</span><span>Live</span><span>Neon-backed</span></div>
+        <a class="tool-index" data-cat="history" href="#/activity">
+          <div class="tool-index-row">
+            <div class="tool-index-icon">≡</div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Activity Log</div>
+              <div class="tool-index-desc">Your lookup activity, all in one place.</div>
+            </div>
+            <div class="tool-index-cat">history</div>
+            <div class="tool-index-go">open</div>
+          </div>
+          <div class="tool-index-tags"><span>Per-user</span><span>Live</span><span>Neon-backed</span></div>
         </a>
-        <div class="state state--empty toolkit-empty" id="toolkitEmpty" style="display:none;grid-column:1/-1">
+        <div class="state state--empty toolkit-empty" id="toolkitEmpty" style="display:none">
           <div class="state-icon">∅</div>
           <div class="state-title">No tools in this category</div>
-          <div class="state-desc">Try a different filter to see what's available in the toolkit.</div>
+          <div class="state-desc">Try a different filter to see what's in the toolkit.</div>
           <div class="state-actions"><button class="btn btn--ghost btn--sm" id="toolkitResetFilter" type="button">Show all</button></div>
         </div>
       </div>
@@ -163,36 +215,48 @@
         <div class="home-section-title">Built for clean research</div>
         <div class="home-section-sub">Defensive OSINT — key-free, fast, and export-ready.</div>
       </div>
-      <div class="feature-grid">
-        <div class="feature-card">
+      <div class="feature-list">
+        <div class="feature-item">
           <div class="feature-icon">◇</div>
-          <div class="feature-title">Key-free by design</div>
-          <div class="feature-desc">Every tool runs without API keys. Drop in a target and go — no setup, no billing, no friction.</div>
+          <div>
+            <div class="feature-title">Key-free by design</div>
+            <div class="feature-desc">Every tool runs without API keys. Drop in a target and go — no setup, no billing, no friction.</div>
+          </div>
         </div>
-        <div class="feature-card">
+        <div class="feature-item">
           <div class="feature-icon">⊕</div>
-          <div class="feature-title">Shareable workspaces</div>
-          <div class="feature-desc">Every tool lives at its own path. Deep-link straight to a scan and hand it off to a teammate.</div>
+          <div>
+            <div class="feature-title">Shareable workspaces</div>
+            <div class="feature-desc">Every tool lives at its own path. Deep-link straight to a scan and hand it to a teammate.</div>
+          </div>
         </div>
-        <div class="feature-card">
+        <div class="feature-item">
           <div class="feature-icon">⤓</div>
-          <div class="feature-title">Export-ready results</div>
-          <div class="feature-desc">JSON, CSV and one-click copy — results leave the tool in seconds, structured and clean.</div>
+          <div>
+            <div class="feature-title">Export-ready results</div>
+            <div class="feature-desc">JSON, CSV and one-click copy — results leave the tool in seconds, structured and clean.</div>
+          </div>
         </div>
-        <div class="feature-card">
+        <div class="feature-item">
           <div class="feature-icon">☉</div>
-          <div class="feature-title">Live activity log</div>
-          <div class="feature-desc">Every lookup is recorded on your own infrastructure, per user — searchable and auditable.</div>
+          <div>
+            <div class="feature-title">Live activity log</div>
+            <div class="feature-desc">Every lookup is recorded on your own infrastructure, per user — searchable and auditable.</div>
+          </div>
         </div>
-        <div class="feature-card">
+        <div class="feature-item">
           <div class="feature-icon">⌖</div>
-          <div class="feature-title">Real, current data</div>
-          <div class="feature-desc">Live breach sources, live WHOIS/DNS, live geolocation — not stale bundles or cached dumps.</div>
+          <div>
+            <div class="feature-title">Real, current data</div>
+            <div class="feature-desc">Live breach sources, live WHOIS and DNS, live geolocation — not stale bundles or cached dumps.</div>
+          </div>
         </div>
-        <div class="feature-card">
+        <div class="feature-item">
           <div class="feature-icon">⟳</div>
-          <div class="feature-title">Always improving</div>
-          <div class="feature-desc">Each module is kept current and expanded — the toolkit grows without changing the workflow.</div>
+          <div>
+            <div class="feature-title">Always improving</div>
+            <div class="feature-desc">Each module is kept current and expanded — the toolkit grows without changing the workflow.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -254,7 +318,7 @@
     <a class="tool-tab" id="toolTabDomain" data-tool="domain" href="#/domain-lookup">Domain</a>
     <a class="tool-tab" id="toolTabUsername" data-tool="username" href="#/username-search">Username</a>
     <a class="tool-tab" id="toolTabFile" data-tool="file" href="#/file-metadata">File Metadata</a>
-    <a class="tool-tab" id="toolTabGeo" data-tool="geo" href="#/geo-to-address">Coordinates → Address</a>
+    <a class="tool-tab" id="toolTabGeo" data-tool="geo" href="#/geo-to-address">Coordinates to Address</a>
     <a class="tool-tab" id="toolTabHistory" data-tool="history" href="#/activity">Activity</a>
   </div>
 
@@ -277,7 +341,7 @@
         <span>Execute</span>
       </button>
     </div>
-    <div class="hint">// fast: 1 commit page/repo · deep: 5 pages — more emails, slower</div>
+    <div class="hint">// fast: 1 commit page/repo / deep: 5 pages — more emails, slower</div>
 
     <div class="progress-block" id="progressBlock">
       <div class="progress-head">
@@ -296,7 +360,7 @@
     <div class="error-block" id="errorBlock" role="alert">
       <strong>// Error</strong>
       <span id="errorMsg"></span>
-      <div id="errorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+      <div id="errorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
     </div>
   </div>
 
@@ -373,7 +437,7 @@
       <div class="input-row-top">
         <div class="field-label">Email Address</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Account presence check</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Account presence check</span>
         </div>
       </div>
       <div class="input-row">
@@ -397,14 +461,14 @@
       <div class="error-block" id="emailErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="emailErrorMsg"></span>
-        <div id="emailErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="emailErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="emailResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="emailAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
+          <div class="profile-avatar" id="emailAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span class="at"></span><span id="emailTarget"></span></div>
@@ -460,7 +524,7 @@
       <div class="input-row-top">
         <div class="field-label">Email Address</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Stealer-log exposure lookup</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Stealer-log exposure lookup</span>
         </div>
       </div>
       <div class="input-row">
@@ -485,14 +549,14 @@
       <div class="error-block" id="exposureErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="exposureErrorMsg"></span>
-        <div id="exposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="exposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="exposureResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="exposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
+          <div class="profile-avatar" id="exposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span class="at"></span><span id="exposureTarget"></span></div>
@@ -550,7 +614,7 @@
       <div class="input-row-top">
         <div class="field-label">IP Address</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">stealer-log exposure lookup · by IP</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">stealer-log exposure lookup / by IP</span>
         </div>
       </div>
       <div class="input-row">
@@ -575,14 +639,14 @@
       <div class="error-block" id="ipExposureErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="ipExposureErrorMsg"></span>
-        <div id="ipExposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="ipExposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="ipExposureResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="ipExposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
+          <div class="profile-avatar" id="ipExposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="ipExposureTarget"></span></div>
@@ -635,7 +699,7 @@
       <div class="input-row-top">
         <div class="field-label">IP Address or Hostname</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">geolocation · asn · reverse dns</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">geolocation / asn / reverse dns</span>
         </div>
       </div>
       <div class="input-row">
@@ -659,14 +723,14 @@
       <div class="error-block" id="ipErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="ipErrorMsg"></span>
-        <div id="ipErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="ipErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="ipResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="ipAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
+          <div class="profile-avatar" id="ipAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="ipTarget"></span></div>
@@ -724,7 +788,7 @@
       <div class="input-row-top">
         <div class="field-label">Domain</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">whois · dns · certificates</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">whois / dns / certificates</span>
         </div>
       </div>
       <div class="input-row">
@@ -748,14 +812,14 @@
       <div class="error-block" id="domainErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="domainErrorMsg"></span>
-        <div id="domainErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="domainErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="domainResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="domainAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">DNS</div>
+          <div class="profile-avatar" id="domainAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">DNS</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="domainTarget"></span></div>
@@ -796,7 +860,7 @@
       <div class="input-row-top">
         <div class="field-label">Username</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">45+ platforms · presence check</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">45+ platforms / presence check</span>
         </div>
       </div>
       <div class="input-row">
@@ -820,14 +884,14 @@
       <div class="error-block" id="usernameErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="usernameErrorMsg"></span>
-        <div id="usernameErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="usernameErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="usernameResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="usernameAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
+          <div class="profile-avatar" id="usernameAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="usernameTarget"></span></div>
@@ -868,15 +932,15 @@
       <div class="input-row-top">
         <div class="field-label">Upload File</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">images · EXIF · PDF</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">images / EXIF / PDF</span>
         </div>
       </div>
       <div class="dropzone" id="fileDropZone" tabindex="0" role="button" aria-label="File upload dropzone">
         <div class="dropzone-icon">&#x2191;</div>
-        <div class="dropzone-label" id="fileDropLabel">// drop a file here or click to browse · images (EXIF) &amp; PDFs</div>
+        <div class="dropzone-label" id="fileDropLabel">// drop a file here or click to browse / images (EXIF) &amp; PDFs</div>
       </div>
       <input type="file" id="fileInput" hidden />
-      <div class="hint">// extracts EXIF (camera, GPS, dates), PDF metadata and a SHA-256 fingerprint · max 25 MB</div>
+      <div class="hint">// extracts EXIF (camera, GPS, dates), PDF metadata and a SHA-256 fingerprint / max 25 MB</div>
 
       <div class="progress-block" id="fileProgressBlock">
         <div class="progress-head">
@@ -891,7 +955,7 @@
       <div class="error-block" id="fileErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="fileErrorMsg"></span>
-        <div id="fileErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="fileErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
 
       <div class="actions" style="margin-top:16px">
@@ -902,7 +966,7 @@
     <div class="results-block" id="fileResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="fileAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">FILE</div>
+          <div class="profile-avatar" id="fileAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">FILE</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="fileTarget"></span></div>
@@ -947,7 +1011,7 @@
       <div class="input-row-top">
         <div class="field-label">Coordinates (Latitude, Longitude)</div>
         <div class="depth-bar">
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">lat -90..90 · lon -180..180</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">lat -90..90 / lon -180..180</span>
         </div>
       </div>
       <div class="input-row" style="flex-wrap:wrap">
@@ -976,14 +1040,14 @@
       <div class="error-block" id="geoErrorBlock" role="alert">
         <strong>// Error</strong>
         <span id="geoErrorMsg"></span>
-        <div id="geoErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+        <div id="geoErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
       </div>
     </div>
 
     <div class="results-block" id="geoResultsBlock">
       <div class="profile-strip">
         <div class="avatar-wrap">
-          <div class="profile-avatar" id="geoAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">GEO</div>
+          <div class="profile-avatar" id="geoAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">GEO</div>
         </div>
         <div class="profile-info">
           <div class="profile-handle"><span id="geoTarget"></span></div>
@@ -1022,7 +1086,7 @@
   <div class="tool-panel" id="toolHistory">
     <div class="panel input-section">
       <div class="divider"><div class="divider-label">Activity Log</div></div>
-      <div class="hint" style="margin-bottom:18px">// every lookup you run across all tools is recorded here · server-side · per account</div>
+      <div class="hint" style="margin-bottom:18px">// every lookup you run across all tools is recorded here / server-side / per account</div>
       <div class="results-head">
         <div class="results-title">Recent Activity</div>
         <div class="results-count" id="activityCount"></div>
