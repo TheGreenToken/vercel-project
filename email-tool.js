@@ -83,16 +83,49 @@
     activateTool(name && panels[name] ? name : 'github', { silent: true });
   });
 
-  // ---- Toolkit category filter (home page) ----
+  // ---- Toolkit category filter (home page) — with loading/empty/reset states ----
   function applyToolkitFilter(cat) {
     const grid = $('toolGrid');
     if (!grid) return;
+    const loading = $('toolkitLoading');
+    const empty = $('toolkitEmpty');
     const cards = Array.from(grid.querySelectorAll('.tool-card'));
-    cards.forEach(c => {
-      const show = cat === 'all' || c.dataset.cat === cat;
-      c.style.display = show ? '' : 'none';
-      if (show) c.classList.add('re-enter');
-    });
+
+    // loading skeleton flash
+    if (loading) { loading.style.display = ''; }
+    cards.forEach(c => { c.style.display = 'none'; c.classList.remove('re-enter'); });
+    if (empty) empty.style.display = 'none';
+
+    // simulate a quick load so the skeleton state is visible, then settle
+    try {
+      setTimeout(() => {
+        if (loading) loading.style.display = 'none';
+        let visible = 0;
+        cards.forEach(c => {
+          const show = cat === 'all' || c.dataset.cat === cat;
+          c.style.display = show ? '' : 'none';
+          if (show) { c.classList.add('re-enter'); visible++; }
+        });
+        if (empty) empty.style.display = visible === 0 ? '' : 'none';
+      }, 260);
+    } catch (_) {
+      if (loading) loading.style.display = 'none';
+      cards.forEach(c => {
+        const show = cat === 'all' || c.dataset.cat === cat;
+        c.style.display = show ? '' : 'none';
+        if (show) c.classList.add('re-enter');
+      });
+      if (empty) empty.style.display = cards.length === 0 ? '' : 'none';
+    }
+  }
+  function resetToolkitFilter() {
+    const filterBar = $('toolkitFilter');
+    if (filterBar) {
+      filterBar.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      const allBtn = filterBar.querySelector('.filter-tab[data-cat="all"]');
+      if (allBtn) allBtn.classList.add('active');
+    }
+    applyToolkitFilter('all');
   }
   try {
     const filterBar = $('toolkitFilter');
@@ -104,6 +137,16 @@
           applyToolkitFilter(btn.dataset.cat);
         });
       });
+    }
+    const resetBtn = $('toolkitResetFilter');
+    if (resetBtn) resetBtn.addEventListener('click', resetToolkitFilter);
+    // Initial home load: reveal toolkit after a brief skeleton flash
+    const grid = $('toolGrid');
+    if (grid) {
+      const loading = $('toolkitLoading');
+      if (loading) {
+        setTimeout(() => { if (loading) loading.style.display = 'none'; }, 400);
+      }
     }
     // "Browse the toolkit" CTA → home + scroll to the toolkit grid (activateTool handles the scroll)
     const cta = $('homeCtaBtn');

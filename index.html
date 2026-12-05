@@ -81,6 +81,14 @@
         <button class="filter-tab" data-cat="history" type="button">History <span class="filter-count">1</span></button>
       </div>
       <div class="tool-grid" id="toolGrid">
+        <div class="toolkit-loading" id="toolkitLoading" aria-hidden="true">
+          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel tool-card" style="min-height:184px"></div>
+          <div class="skel tool-card" style="min-height:184px"></div>
+        </div>
         <a class="tool-card" data-cat="recon" href="#/github-to-email">
           <div class="tool-card-head"><div class="tool-card-icon">⌘</div><span class="tool-card-no">01</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">GitHub OSINT</div>
@@ -141,6 +149,12 @@
           <div class="tool-card-desc">Your lookup activity, all in one place.</div>
           <div class="tool-card-tags"><span>Per-user</span><span>Live</span><span>Neon-backed</span></div>
         </a>
+        <div class="state state--empty toolkit-empty" id="toolkitEmpty" style="display:none;grid-column:1/-1">
+          <div class="state-icon">∅</div>
+          <div class="state-title">No tools in this category</div>
+          <div class="state-desc">Try a different filter to see what's available in the toolkit.</div>
+          <div class="state-actions"><button class="btn btn--ghost btn--sm" id="toolkitResetFilter" type="button">Show all</button></div>
+        </div>
       </div>
     </div>
 
