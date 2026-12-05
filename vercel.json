@@ -44,8 +44,8 @@
       "destination": "/ndvdnks.html"
     },
     {
-      "source": "/ndvdnks-client.js",
-      "destination": "/ndvdnks-client.js"
+      "source": "/^(github-to-email|emailbreach|exposure-check|ip-exposure|ip-lookup|domain-lookup|username-search|file-metadata|geo-to-address|activity)(/.*)?$/",
+      "destination": "/index.html"
     }
   ],
   "headers": [

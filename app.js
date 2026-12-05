@@ -683,7 +683,10 @@
     refreshAuth();
     renderHistory();
 
-    document.getElementById('loginBtn')?.addEventListener('click', function () { window.location.href = '/api/auth/login'; });
+    document.getElementById('loginBtn')?.addEventListener('click', function () {
+      const next = encodeURIComponent(window.location.pathname);
+      window.location.href = '/api/auth/login?next=' + next;
+    });
     document.getElementById('logoutBtn')?.addEventListener('click', doLogout);
     document.getElementById('scanBtn')?.addEventListener('click', doScan);
 

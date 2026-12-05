@@ -9,14 +9,40 @@
   // ---- Tool tab router ----
   const tabs = Array.from(document.querySelectorAll('.tool-tab[data-tool]'));
   const panels = { github: $('toolGithub'), email: $('toolEmail'), exposure: $('toolExposure'), ipExposure: $('toolIpExposure'), ip: $('toolIp'), domain: $('toolDomain'), username: $('toolUsername'), file: $('toolFile'), geo: $('toolGeo'), history: $('toolHistory') };
-  function activateTool(name) {
+  // Each tool owns a shareable domain path, e.g. /github-to-email, /emailbreach
+  const TOOL_PATHS = { github: '/github-to-email', email: '/emailbreach', exposure: '/exposure-check', ipExposure: '/ip-exposure', ip: '/ip-lookup', domain: '/domain-lookup', username: '/username-search', file: '/file-metadata', geo: '/geo-to-address', history: '/activity' };
+  const PATH_TO_TOOL = Object.fromEntries(Object.entries(TOOL_PATHS).map(([k, p]) => [p, k]));
+  const TOOL_TITLES = { github: 'GitHub OSINT', email: 'Email Breach', exposure: 'Exposure Check', ipExposure: 'IP Exposure', ip: 'IP / Host Lookup', domain: 'Domain Lookup', username: 'Username Search', file: 'File Metadata', geo: 'Coordinates → Address', history: 'Activity Log' };
+  function normPath(p) { return (p || '').replace(/\/+$/, '') || '/'; }
+  function toolFromPath() { return PATH_TO_TOOL[normPath(window.location.pathname)] || null; }
+  function activateTool(name, opts) {
     tabs.forEach(t => t.classList.toggle('active', t.dataset.tool === name));
     Object.entries(panels).forEach(([k, el]) => { if (el) el.classList.toggle('active', k === name); });
     try { localStorage.setItem('mono_tool', name); } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('mono:tool-activated', { detail: name })); } catch (_) {}
+    try { document.title = 'mono. — ' + (TOOL_TITLES[name] || name); } catch (_) {}
+    if (!(opts && opts.silent)) {
+      const path = TOOL_PATHS[name];
+      if (path && normPath(window.location.pathname) !== path) {
+        window.history.pushState({ tool: name }, '', path);
+      }
+    }
   }
   tabs.forEach(t => t.addEventListener('click', () => activateTool(t.dataset.tool)));
-  try { const saved = localStorage.getItem('mono_tool'); if (saved && panels[saved]) activateTool(saved); } catch (_) {}
+  window.addEventListener('popstate', () => {
+    const name = toolFromPath();
+    activateTool(name && panels[name] ? name : 'github', { silent: true });
+  });
+  try {
+    const initial = toolFromPath();
+    if (initial && panels[initial]) activateTool(initial, { silent: true });
+    else {
+      let saved = null;
+      try { saved = localStorage.getItem('mono_tool'); } catch (_) {}
+      if (saved && panels[saved]) activateTool(saved, { silent: true });
+      else activateTool('github', { silent: true });
+    }
+  } catch (_) {}
 
   // ---- Email tool ----
   const emailInput = $('emailInput');

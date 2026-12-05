@@ -112,21 +112,31 @@ module.exports = async function handler(req, res) {
     const secret = process.env.SESSION_SECRET || "";
     return crypto.createHmac("sha256", secret).update(payload).digest("hex");
   }
-  function makeState() {
+  // state = nonce.ts.nextEnc.sig — 'next' carries the post-login tool path
+  function makeState(next) {
     const nonce = crypto.randomBytes(16).toString("hex");
     const ts = Date.now().toString(36);
-    const payload = `${nonce}.${ts}`;
+    const nextEnc = sanitizeNext(next);
+    const payload = `${nonce}.${ts}.${nextEnc}`;
     return `${payload}.${signState(payload)}`;
+  }
+  function sanitizeNext(next) {
+    const raw = String(next || "").trim();
+    if (!raw) return "";
+    if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "";
+    if (raw.length > 200) return "";
+    return raw.replace(/[^\x20-\x7E]/g, "");
   }
   function verifyState(state) {
     if (!state || typeof state !== "string") return false;
     const parts = state.split(".");
-    if (parts.length !== 3) return false;
-    const [nonce, ts36, sig] = parts;
+    if (parts.length !== 4) return false;
+    const [nonce, ts36, nextEnc, sig] = parts;
     if (!/^[a-f0-9]{32}$/.test(nonce)) return false;
     if (!/^[a-z0-9]+$/.test(ts36)) return false;
     if (!/^[a-f0-9]{64}$/.test(sig)) return false;
-    const payload = `${nonce}.${ts36}`;
+    if (!/^[A-Za-z0-9%+\/_=-]*$/.test(nextEnc)) return false;
+    const payload = `${nonce}.${ts36}.${nextEnc}`;
     const expected = signState(payload);
     try {
       const a = Buffer.from(sig, "hex");
@@ -137,6 +147,12 @@ module.exports = async function handler(req, res) {
     if (!Number.isFinite(ts)) return false;
     if (Math.abs(Date.now() - ts) > STATE_TTL * 1000) return false;
     return true;
+  }
+  function decodeStateNext(state) {
+    const parts = String(state || "").split(".");
+    if (parts.length !== 4) return "";
+    const nextEnc = parts[2] || "";
+    try { return sanitizeNext(decodeURIComponent(nextEnc)); } catch (_) { return ""; }
   }
 
   // ---- LOGIN ----
@@ -151,7 +167,8 @@ module.exports = async function handler(req, res) {
       return res.end();
     }
 
-    const state = makeState();
+    const next = sanitizeNext(req.query.next);
+    const state = makeState(next);
 
     const params = new URLSearchParams({
       client_id: clientId,
@@ -185,11 +202,13 @@ module.exports = async function handler(req, res) {
       return res.end();
     }
 
-    if (!verifyState(state)) {
+    const st = verifyState(state);
+    if (!st) {
       res.statusCode = 302;
       res.setHeader("Location", `${baseUrl}/?auth_error=invalid_state`);
       return res.end();
     }
+    const nextPath = decodeStateNext(state);
 
     const clientId     = process.env.DISCORD_CLIENT_ID;
     const clientSecret = process.env.DISCORD_CLIENT_SECRET;
@@ -269,7 +288,7 @@ module.exports = async function handler(req, res) {
       setCookie(res, SESSION_COOKIE, sessionToken, { httpOnly: true, sameSite: "Lax", maxAge: 30 * 24 * 60 * 60, secure: true });
 
       res.statusCode = 302;
-      res.setHeader("Location", `${baseUrl}/?auth=ok`);
+      res.setHeader("Location", nextPath ? `${baseUrl}${nextPath}?auth=ok` : `${baseUrl}/?auth=ok`);
       return res.end();
     } catch (e) {
       res.statusCode = 302;
