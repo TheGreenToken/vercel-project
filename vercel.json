@@ -42,17 +42,19 @@
     {
       "source": "/ndvdnks",
       "destination": "/ndvdnks.html"
-    },
-    { "source": "/github-to-email", "destination": "/github-to-email.html" },
-    { "source": "/emailbreach", "destination": "/emailbreach.html" },
-    { "source": "/exposure-check", "destination": "/exposure-check.html" },
-    { "source": "/ip-exposure", "destination": "/ip-exposure.html" },
-    { "source": "/ip-lookup", "destination": "/ip-lookup.html" },
-    { "source": "/domain-lookup", "destination": "/domain-lookup.html" },
-    { "source": "/username-search", "destination": "/username-search.html" },
-    { "source": "/file-metadata", "destination": "/file-metadata.html" },
-    { "source": "/geo-to-address", "destination": "/geo-to-address.html" },
-    { "source": "/activity", "destination": "/activity.html" }
+    }
+  ],
+  "redirects": [
+    { "source": "/github-to-email", "destination": "/#/github-to-email", "permanent": false },
+    { "source": "/emailbreach", "destination": "/#/emailbreach", "permanent": false },
+    { "source": "/exposure-check", "destination": "/#/exposure-check", "permanent": false },
+    { "source": "/ip-exposure", "destination": "/#/ip-exposure", "permanent": false },
+    { "source": "/ip-lookup", "destination": "/#/ip-lookup", "permanent": false },
+    { "source": "/domain-lookup", "destination": "/#/domain-lookup", "permanent": false },
+    { "source": "/username-search", "destination": "/#/username-search", "permanent": false },
+    { "source": "/file-metadata", "destination": "/#/file-metadata", "permanent": false },
+    { "source": "/geo-to-address", "destination": "/#/geo-to-address", "permanent": false },
+    { "source": "/activity", "destination": "/#/activity", "permanent": false }
   ],
   "headers": [
     {

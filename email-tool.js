@@ -6,15 +6,20 @@
   function san(str, max) { return String(str || '').replace(CTRL_RE, '').slice(0, max || 200); }
   function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;'); }
 
-  // ---- Tool tab router ----
+  // ---- Tool tab router (hash-based) ----
+  // Clean paths like /github-to-email redirect (server-side) to /#/github-to-email.
+  // The SPA reads the hash and activates the matching tool.
   const tabs = Array.from(document.querySelectorAll('.tool-tab[data-tool]'));
   const panels = { github: $('toolGithub'), email: $('toolEmail'), exposure: $('toolExposure'), ipExposure: $('toolIpExposure'), ip: $('toolIp'), domain: $('toolDomain'), username: $('toolUsername'), file: $('toolFile'), geo: $('toolGeo'), history: $('toolHistory') };
-  // Each tool owns a shareable domain path, e.g. /github-to-email, /emailbreach
   const TOOL_PATHS = { github: '/github-to-email', email: '/emailbreach', exposure: '/exposure-check', ipExposure: '/ip-exposure', ip: '/ip-lookup', domain: '/domain-lookup', username: '/username-search', file: '/file-metadata', geo: '/geo-to-address', history: '/activity' };
   const PATH_TO_TOOL = Object.fromEntries(Object.entries(TOOL_PATHS).map(([k, p]) => [p, k]));
   const TOOL_TITLES = { github: 'GitHub OSINT', email: 'Email Breach', exposure: 'Exposure Check', ipExposure: 'IP Exposure', ip: 'IP / Host Lookup', domain: 'Domain Lookup', username: 'Username Search', file: 'File Metadata', geo: 'Coordinates → Address', history: 'Activity Log' };
-  function normPath(p) { return (p || '').replace(/\/+$/, '') || '/'; }
-  function toolFromPath() { return PATH_TO_TOOL[normPath(window.location.pathname)] || null; }
+  function normHash(h) { return (h || '').replace(/^#/, '').replace(/\/+$/, '') || '/'; }
+  function toolFromHash() { return PATH_TO_TOOL[normHash(window.location.hash)] || null; }
+  function toolFromPathname() {
+    const p = (window.location.pathname || '').replace(/\/+$/, '') || '/';
+    return PATH_TO_TOOL[p] || null;
+  }
   function activateTool(name, opts) {
     tabs.forEach(t => t.classList.toggle('active', t.dataset.tool === name));
     Object.entries(panels).forEach(([k, el]) => { if (el) el.classList.toggle('active', k === name); });
@@ -23,18 +28,28 @@
     try { document.title = 'mono. — ' + (TOOL_TITLES[name] || name); } catch (_) {}
     if (!(opts && opts.silent)) {
       const path = TOOL_PATHS[name];
-      if (path && normPath(window.location.pathname) !== path) {
-        window.history.pushState({ tool: name }, '', path);
+      const target = '#' + path;
+      if (window.location.hash !== target) {
+        window.location.hash = target;
       }
     }
   }
-  tabs.forEach(t => t.addEventListener('click', () => activateTool(t.dataset.tool)));
-  window.addEventListener('popstate', () => {
-    const name = toolFromPath();
+  tabs.forEach(t => t.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    activateTool(t.dataset.tool);
+  }));
+  window.addEventListener('hashchange', () => {
+    const name = toolFromHash();
     activateTool(name && panels[name] ? name : 'github', { silent: true });
   });
   try {
-    const initial = toolFromPath();
+    // If loaded directly at a tool path (server redirect not applied),
+    // bounce to the hash form without a full reload.
+    const direct = toolFromPathname();
+    if (direct && panels[direct] && !window.location.hash) {
+      window.location.hash = '#' + TOOL_PATHS[direct];
+    }
+    const initial = toolFromHash();
     if (initial && panels[initial]) activateTool(initial, { silent: true });
     else {
       let saved = null;
