@@ -156,11 +156,13 @@
   function setAuthUI(user) {
     currentUser = user || null;
     const loginBtn  = document.getElementById('loginBtn');
+    const homeLoginBtn = document.getElementById('homeLoginBtn');
     const userWrap  = document.getElementById('authUser');
     const avatar    = document.getElementById('authAvatar');
     const nameEl    = document.getElementById('authName');
     if (user) {
       if (loginBtn) loginBtn.hidden = true;
+      if (homeLoginBtn) homeLoginBtn.hidden = true;
       if (userWrap) userWrap.classList.add('visible');
       if (avatar) {
         avatar.onerror = function () { avatar.style.visibility = 'hidden'; };
@@ -173,6 +175,7 @@
       if (nameEl) nameEl.textContent = sanitize(user.username || user.handle || 'User', 100);
     } else {
       if (loginBtn) loginBtn.hidden = false;
+      if (homeLoginBtn) homeLoginBtn.hidden = false;
       if (userWrap) userWrap.classList.remove('visible');
       if (avatar) avatar.removeAttribute('src');
       if (nameEl) nameEl.textContent = '';
@@ -684,7 +687,11 @@
     renderHistory();
 
     document.getElementById('loginBtn')?.addEventListener('click', function () {
-      const next = encodeURIComponent(window.location.pathname);
+      const next = encodeURIComponent(window.location.pathname + window.location.hash);
+      window.location.href = '/api/auth/login?next=' + next;
+    });
+    document.getElementById('homeLoginBtn')?.addEventListener('click', function () {
+      const next = encodeURIComponent(window.location.pathname + window.location.hash);
       window.location.href = '/api/auth/login?next=' + next;
     });
     document.getElementById('logoutBtn')?.addEventListener('click', doLogout);

@@ -8,24 +8,50 @@
 
   // ---- Tool tab router (hash-based) ----
   // Clean paths like /github-to-email redirect (server-side) to /#/github-to-email.
-  // The SPA reads the hash and activates the matching tool.
+  // The SPA reads the hash and activates the matching tool. "#/" is the home page.
   const tabs = Array.from(document.querySelectorAll('.tool-tab[data-tool]'));
-  const panels = { github: $('toolGithub'), email: $('toolEmail'), exposure: $('toolExposure'), ipExposure: $('toolIpExposure'), ip: $('toolIp'), domain: $('toolDomain'), username: $('toolUsername'), file: $('toolFile'), geo: $('toolGeo'), history: $('toolHistory') };
-  const TOOL_PATHS = { github: '/github-to-email', email: '/emailbreach', exposure: '/exposure-check', ipExposure: '/ip-exposure', ip: '/ip-lookup', domain: '/domain-lookup', username: '/username-search', file: '/file-metadata', geo: '/geo-to-address', history: '/activity' };
+  const panels = { home: $('toolHome'), github: $('toolGithub'), email: $('toolEmail'), exposure: $('toolExposure'), ipExposure: $('toolIpExposure'), ip: $('toolIp'), domain: $('toolDomain'), username: $('toolUsername'), file: $('toolFile'), geo: $('toolGeo'), history: $('toolHistory') };
+  const TOOL_PATHS = { home: '/', github: '/github-to-email', email: '/emailbreach', exposure: '/exposure-check', ipExposure: '/ip-exposure', ip: '/ip-lookup', domain: '/domain-lookup', username: '/username-search', file: '/file-metadata', geo: '/geo-to-address', history: '/activity' };
   const PATH_TO_TOOL = Object.fromEntries(Object.entries(TOOL_PATHS).map(([k, p]) => [p, k]));
-  const TOOL_TITLES = { github: 'GitHub OSINT', email: 'Email Breach', exposure: 'Exposure Check', ipExposure: 'IP Exposure', ip: 'IP / Host Lookup', domain: 'Domain Lookup', username: 'Username Search', file: 'File Metadata', geo: 'Coordinates → Address', history: 'Activity Log' };
+  const TOOL_META = {
+    github:     { title: 'GitHub OSINT',           desc: 'Scan public GitHub profiles for email intelligence.',                tags: ['Key-free', 'Public data', 'Export-ready'] },
+    email:      { title: 'Email Breach',           desc: 'Check an email address across breach databases.',                   tags: ['119 sources', 'Key-free', 'Export-ready'] },
+    exposure:   { title: 'Exposure Check',         desc: 'Search leaked credentials tied to an email address.',               tags: ['Web-scraped', 'Key-free', 'Export-ready'] },
+    ipExposure: { title: 'IP Exposure',            desc: 'Find leaked credentials tied to an IP address.',                   tags: ['Web-scraped', 'Key-free', 'Export-ready'] },
+    ip:         { title: 'IP / Host Lookup',       desc: 'Geolocate and investigate any IP address or host.',                tags: ['World map', 'CDN detect', 'Export-ready'] },
+    domain:     { title: 'Domain Lookup',          desc: 'Resolve registration, DNS and certificates for a domain.',         tags: ['WHOIS', 'DNS', 'Certs'] },
+    username:   { title: 'Username Search',        desc: 'Find where a username is used across the web.',                    tags: ['Multi-source', 'Key-free', 'Export-ready'] },
+    file:       { title: 'File Metadata',          desc: 'Extract hashes, EXIF and forensics from any file.',                tags: ['6 hashes', 'EXIF', 'Export-ready'] },
+    geo:        { title: 'Coordinates → Address',  desc: 'Turn latitude and longitude into a structured street address.',    tags: ['Key-free', 'Multi-source', 'Export-ready'] },
+    history:    { title: 'Activity Log',           desc: 'Your lookup activity, all in one place.',                           tags: ['Per-user', 'Neon-backed', 'Live'] },
+  };
   function normHash(h) { return (h || '').replace(/^#/, '').replace(/\/+$/, '') || '/'; }
   function toolFromHash() { return PATH_TO_TOOL[normHash(window.location.hash)] || null; }
   function toolFromPathname() {
     const p = (window.location.pathname || '').replace(/\/+$/, '') || '/';
     return PATH_TO_TOOL[p] || null;
   }
+  function setToolHeader(name) {
+    const head = $('toolPageHead');
+    if (!head) return;
+    if (name === 'home') { head.classList.remove('show'); return; }
+    head.classList.add('show');
+    const meta = TOOL_META[name];
+    if (!meta) return;
+    try {
+      const bc = $('toolBreadcrumbName'); if (bc) bc.textContent = meta.title;
+      const title = $('toolPageTitle'); if (title) title.textContent = meta.title;
+      const desc = $('toolPageDesc'); if (desc) desc.textContent = meta.desc;
+      const tags = $('toolPageTags'); if (tags) tags.innerHTML = meta.tags.map(t => '<span>' + t + '</span>').join('');
+      document.title = 'mono. — ' + meta.title;
+    } catch (_) {}
+  }
   function activateTool(name, opts) {
     tabs.forEach(t => t.classList.toggle('active', t.dataset.tool === name));
     Object.entries(panels).forEach(([k, el]) => { if (el) el.classList.toggle('active', k === name); });
+    setToolHeader(name);
     try { localStorage.setItem('mono_tool', name); } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('mono:tool-activated', { detail: name })); } catch (_) {}
-    try { document.title = 'mono. — ' + (TOOL_TITLES[name] || name); } catch (_) {}
     if (!(opts && opts.silent)) {
       const path = TOOL_PATHS[name];
       const target = '#' + path;
@@ -33,6 +59,12 @@
         window.location.hash = target;
       }
     }
+    try {
+      if (name === 'home' && !(opts && opts.silent)) {
+        const grid = $('homeToolkit');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (_) {}
   }
   tabs.forEach(t => t.addEventListener('click', (ev) => {
     ev.preventDefault();
@@ -55,7 +87,7 @@
       let saved = null;
       try { saved = localStorage.getItem('mono_tool'); } catch (_) {}
       if (saved && panels[saved]) activateTool(saved, { silent: true });
-      else activateTool('github', { silent: true });
+      else activateTool('home', { silent: true });
     }
   } catch (_) {}
 
