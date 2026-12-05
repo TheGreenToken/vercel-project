@@ -43,10 +43,16 @@
       "source": "/ndvdnks",
       "destination": "/ndvdnks.html"
     },
-    {
-      "source": "/^(github-to-email|emailbreach|exposure-check|ip-exposure|ip-lookup|domain-lookup|username-search|file-metadata|geo-to-address|activity)(/.*)?$/",
-      "destination": "/index.html"
-    }
+    { "source": "/github-to-email", "destination": "/github-to-email.html" },
+    { "source": "/emailbreach", "destination": "/emailbreach.html" },
+    { "source": "/exposure-check", "destination": "/exposure-check.html" },
+    { "source": "/ip-exposure", "destination": "/ip-exposure.html" },
+    { "source": "/ip-lookup", "destination": "/ip-lookup.html" },
+    { "source": "/domain-lookup", "destination": "/domain-lookup.html" },
+    { "source": "/username-search", "destination": "/username-search.html" },
+    { "source": "/file-metadata", "destination": "/file-metadata.html" },
+    { "source": "/geo-to-address", "destination": "/geo-to-address.html" },
+    { "source": "/activity", "destination": "/activity.html" }
   ],
   "headers": [
     {

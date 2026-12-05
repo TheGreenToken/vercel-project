@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="mono — IP / Host Lookup. Geolocate and investigate any IP address or host.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone()">
+<title>mono. — IP / Host Lookup</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
+<link rel="alternate icon" href="/images/mono-mark.png?v=5" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="auth-bar" id="authBar">
+    <div class="brand-mark">mono.<span>OSINT</span></div>
+    <div class="auth-right">
+      <div class="auth-user" id="authUser">
+        <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <span class="auth-name" id="authName"></span>
+        <button class="auth-logout-btn" id="logoutBtn" type="button">Logout</button>
+      </div>
+      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Login with Discord</button>
+    </div>
+  </div>
+
+  <div class="site-nav">
+    <a href="/github-to-email" class="">GitHub OSINT</a>
+    <a href="/emailbreach" class="">Email Breach</a>
+    <a href="/exposure-check" class="">Exposure Check</a>
+    <a href="/ip-exposure" class="">IP Exposure</a>
+    <a href="/ip-lookup" class="current">IP / Host Lookup</a>
+    <a href="/domain-lookup" class="">Domain Lookup</a>
+    <a href="/username-search" class="">Username Search</a>
+    <a href="/file-metadata" class="">File Metadata</a>
+    <a href="/geo-to-address" class="">Coordinates → Address</a>
+    <a href="/activity" class="">Activity Log</a>
+  </div>
+
+  <div class="hero">
+    <div class="logo-eyebrow">Open Source Intelligence</div>
+    <div class="logo"><span class="brand">mono.</span></div>
+    <div class="logo-underline"></div>
+    <div class="logo-sub">Geolocate and investigate any IP address or host.</div>
+    <div class="hero-meta">
+      <div class="hero-chip"><b>·</b> World map</div>
+      <div class="hero-chip"><b>·</b> CDN detect</div>
+      <div class="hero-chip"><b>·</b> Export-ready</div>
+    </div>
+  </div>
+
+  <div class="tool-panel active" id="toolIp">
+
+    <div class="panel input-section">
+      <div class="divider"><div class="divider-label">IP / Host Lookup</div></div>
+      <div class="input-row-top">
+        <div class="field-label">IP Address or Hostname</div>
+        <div class="depth-bar">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">geolocation · asn · reverse dns</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="ipInput" placeholder="8.8.8.8 or example.com"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="253" />
+        <button class="btn-scan" id="ipScanBtn" type="button"><span>Lookup</span></button>
+      </div>
+      <div class="hint">// resolves hostnames to an IP, geolocates it and runs a reverse-DNS check</div>
+
+      <div class="progress-block" id="ipProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="ipStatusText">Initializing...</div>
+          <div class="progress-pct" id="ipPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="ipProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="ipSubFill"></div></div>
+        <div class="log-block" id="ipLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="ipErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="ipErrorMsg"></span>
+        <div id="ipErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="ipResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="ipAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="ipTarget"></span></div>
+          <div class="profile-meta" id="ipMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="ipValue">—</div>
+            <div class="stat-label">Address</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="ipType">—</div>
+            <div class="stat-label">Type</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="ipCountry">—</div>
+            <div class="stat-label">Country</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <img class="world-map" src="/world-map.svg" alt="World map showing the located target" />
+        <div class="map-grid"></div>
+        <div class="map-pin" id="ipMapPin">
+          <span class="pin-pulse"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-label" id="ipPinLabel"></span>
+        </div>
+        <div class="map-overlay" id="ipMapOverlay"></div>
+        <div class="map-empty" id="ipMapEmpty">// no geolocation coordinates for this target</div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Location & Network</div></div>
+      <div class="results-head">
+        <div class="results-title">Lookup Report</div>
+        <div class="results-count" id="ipResultsCount"></div>
+      </div>
+      <div class="cdn-note" id="ipCdnNote" style="display:none;"></div>
+      <div class="ip-report">
+        <div class="ip-grid" id="ipGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="ipBtnCopy" type="button">&#x2398; <span id="ipLblCopy">Copy</span></button>
+        <button class="btn" id="ipBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="ipBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="ipBtnNew" type="button">&#x21BA; New Lookup</button>
+      </div>
+    </div>
+  
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-left">mono · OSINT Toolkit</div>
+  <div class="footer-right"><a href="/github-to-email">GitHub OSINT</a> · <a href="/emailbreach">Email Breach</a> · <a href="/exposure-check">Exposure Check</a> · <a href="/ip-exposure">IP Exposure</a> · <a href="/ip-lookup">IP / Host Lookup</a> · <a href="/domain-lookup">Domain Lookup</a> · <a href="/username-search">Username Search</a> · <a href="/file-metadata">File Metadata</a> · <a href="/geo-to-address">Coordinates → Address</a> · <a href="/activity">Activity Log</a> <span>v2.0</span></div>
+</footer>
+
+<script src="/ui.js" defer></script>
+<script src="/shell.js" defer></script>
+<script src="/ip-tool.js" defer></script>
+</body>
+</html>
