@@ -4,154 +4,285 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>AntiSec — Admin</title>
+<title>mono. — Admin</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--red:#e8000f;--bg:#000;--bg2:#030303;--bg3:#060606;--border:#111;--muted:#1e1e1e;--text:#888;--white:#d0d0d0}
-body{background:var(--bg);color:var(--white);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;min-height:100vh}
-#loginWrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-#loginBox{width:min(360px,100%);border:1px solid var(--border);border-top:2px solid var(--red);background:var(--bg2);padding:36px 32px}
-.logo{font-size:1.6rem;font-weight:700;letter-spacing:-0.01em;margin-bottom:4px}
-.logo span{color:var(--red)}
-.eyebrow{font-size:0.65rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase;margin-bottom:24px}
-.field{border:1px solid var(--border);display:flex;align-items:center;margin-bottom:12px}
-.field input{flex:1;background:transparent;border:none;outline:none;padding:12px 14px;color:var(--white);font-family:monospace;font-size:0.85rem}
-.field input::placeholder{color:var(--muted)}
-.btn{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px;font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:border-color 0.2s,color 0.2s;font-family:monospace}
-.btn:hover{border-color:#333;color:var(--white)}
-.btn.red{border-color:rgba(232,0,15,0.3);color:var(--red)}
-.btn.red:hover{border-color:var(--red);background:rgba(232,0,15,0.05)}
-.btn.sm{padding:5px 14px;font-size:0.65rem;width:auto}
-.err{color:var(--red);font-size:0.72rem;margin-top:10px;min-height:16px;font-family:monospace}
+:root{
+  --bg:#000;--bg-elev:#0a0a0a;--bg-subtle:#111;--bg-hover:#161616;
+  --text:#fff;--text-muted:#999;--text-faint:#666;
+  --border:#222;--border-soft:#1a1a1a;--border-strong:#444;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(255,255,255,0.04),transparent 60%);}
 
-#dashWrap{display:none;padding:0;min-height:100vh}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100}
-.topbar-logo{font-weight:700;font-size:1.1rem}
-.topbar-logo span{color:var(--red)}
-.topbar-right{display:flex;align-items:center;gap:12px}
-.badge{font-family:monospace;font-size:0.6rem;letter-spacing:0.15em;padding:3px 10px;border:1px solid var(--muted);color:var(--muted);text-transform:uppercase}
-.badge.green{border-color:#1a3a00;color:#2a6600}
-.badge.red{border-color:#3a0002;color:var(--red)}
+#loginWrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative}
+#loginBox{width:min(420px,100%);border:1px solid var(--border);background:var(--bg-elev);padding:40px 32px}
+.logo{font-size:2rem;font-weight:700;letter-spacing:-0.04em;margin-bottom:4px;color:var(--text);text-transform:lowercase;line-height:1}
+.logo span{color:var(--text-muted)}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:0.64rem;letter-spacing:0.14em;color:var(--text-faint);text-transform:uppercase;margin-top:10px;margin-bottom:32px}
+.field{border:1px solid var(--border-strong);display:flex;align-items:center;margin-bottom:14px;background:#000;transition:border-color .2s}
+.field:focus-within{border-color:#fff}
+.field input{flex:1;background:transparent;border:none;outline:none;padding:14px 14px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:0.82rem;width:100%}
+.field input::placeholder{color:var(--text-faint)}
+.btn{width:100%;background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);padding:13px 16px;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'IBM Plex Mono',monospace}
+.btn:hover{border-color:#fff;color:#000;background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.red{border-color:#fff;color:#000;background:#fff}
+.btn.red:hover{background:transparent;color:#fff}
+.btn.sm{padding:7px 12px;font-size:0.62rem;width:auto;letter-spacing:0.06em}
+.err{color:var(--text-muted);font-size:0.72rem;margin-top:14px;min-height:18px;font-family:'IBM Plex Mono',monospace}
 
-.content{padding:24px;max-width:1100px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;border:1px solid var(--border);margin-bottom:24px}
-.stat{background:var(--bg2);padding:20px 18px;border:none}
-.stat-val{font-size:2rem;font-weight:700;color:var(--white);line-height:1;margin-bottom:4px}
-.stat-lbl{font-size:0.62rem;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase}
+#dashWrap{display:none;min-height:100vh;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100}
+.topbar-logo{font-weight:700;font-size:1.2rem;letter-spacing:-0.03em;text-transform:lowercase}
+.topbar-logo span{color:var(--text-faint);font-weight:400;font-size:0.78rem;margin-left:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.08em;padding:5px 10px;border:1px solid var(--border);color:var(--text-faint);text-transform:uppercase;white-space:nowrap}
+.badge.green{border-color:var(--border-strong);color:var(--text)}
 
-.section{margin-bottom:28px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.section-title{font-size:0.68rem;letter-spacing:0.25em;color:var(--text);text-transform:uppercase}
-.section-actions{display:flex;gap:8px}
+.content{padding:32px 24px 64px;max-width:1200px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:32px}
+.stat{background:var(--bg-elev);padding:20px 18px}
+.stat-val{font-size:1.9rem;font-weight:600;color:var(--text);line-height:1;margin-bottom:8px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase}
 
-table{width:100%;border-collapse:collapse}
-th{font-size:0.6rem;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg2)}
-td{padding:9px 12px;border-bottom:1px solid #080808;font-family:monospace;font-size:0.75rem;color:var(--text);vertical-align:middle}
-tr:hover td{background:#040404}
-.id{color:#555;font-size:0.68rem}
-.reason-text{color:#444;font-size:0.68rem}
-.count-high{color:var(--red)}
-.env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-.env-item{background:var(--bg2);border:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
-.env-key{font-family:monospace;font-size:0.68rem;color:var(--text)}
-.env-val{font-size:0.62rem;font-family:monospace}
-.env-val.ok{color:#2a6600}
-.env-val.missing{color:var(--red)}
-.empty{padding:20px 12px;font-family:monospace;font-size:0.68rem;color:var(--muted)}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border);color:var(--white);padding:10px 20px;font-family:monospace;font-size:0.72rem;z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.2s}
-.toast.show{opacity:1}
+.section{margin-bottom:36px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.section-title{font-family:'IBM Plex Mono',monospace;font-size:0.66rem;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{font-family:'IBM Plex Mono',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase;padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg-subtle);font-weight:500;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--border-soft);font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--text-muted);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,0.02);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.id{color:var(--text-faint);font-size:0.68rem;word-break:break-all}
+.reason-text{color:var(--text-faint);font-size:0.68rem}
+.count-high{color:var(--text);font-weight:600}
+
+.env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+.env-item{background:var(--bg-elev);padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.env-key{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--text-muted)}
+.env-val{font-size:0.62rem;font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;text-transform:uppercase}
+.env-val.ok{color:var(--text)}
+.env-val.missing{color:var(--text-faint)}
+
+.empty{padding:22px 12px;font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--text-faint)}
+.search-input{background:#000;border:1px solid var(--border-strong);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:0.68rem;padding:8px 10px;outline:none;min-width:220px;transition:border-color .2s}
+.search-input:focus{border-color:#fff}
+.search-input::placeholder{color:var(--text-faint)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:#fff;color:#000;border:1px solid #fff;padding:10px 18px;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;z-index:9999;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:720px){
+  .topbar{padding:14px 16px}
+  .content{padding:24px 16px 48px}
+  .section-head{align-items:flex-start;flex-direction:column}
+  .section-actions{width:100%}
+  .search-input{min-width:0;flex:1;width:100%}
+}
 </style>
 </head>
 <body>
 
 <div id="loginWrap">
   <div id="loginBox">
-    <div class="logo">Anti<span>Sec</span></div>
+    <div class="logo">mono<span>.</span></div>
     <div class="eyebrow">Admin Dashboard</div>
     <div class="field">
       <input type="password" id="adminPw" placeholder="Admin password" autocomplete="current-password" maxlength="256">
     </div>
-    <button class="btn red" id="loginBtn">Enter</button>
+    <button class="btn red" id="loginBtn" type="button">Enter</button>
     <div class="err" id="loginErr"></div>
   </div>
 </div>
 
 <div id="dashWrap">
   <div class="topbar">
-    <div class="topbar-logo">Anti<span>Sec</span> <span style="color:#333;font-weight:400;font-size:0.8rem">/ admin</span></div>
+    <div class="topbar-logo">mono.<span>/ admin</span></div>
     <div class="topbar-right">
-      <span class="badge" id="sessionBadge">Session active</span>
-      <button class="btn sm" id="refreshBtn">↺ Refresh</button>
-      <button class="btn sm" id="logoutBtn">Logout</button>
+      <span class="badge green" id="sessionBadge">Session active</span>
+      <button class="btn sm" id="refreshBtn" type="button">Refresh</button>
+      <button class="btn sm" id="logoutBtn" type="button">Logout</button>
     </div>
   </div>
 
   <div class="content">
-
     <div class="grid" id="statsGrid">
       <div class="stat"><div class="stat-val" id="stActiveSessions">—</div><div class="stat-lbl">Active Sessions</div></div>
       <div class="stat"><div class="stat-val" id="stCachedScans">—</div><div class="stat-lbl">Cached Scans</div></div>
       <div class="stat"><div class="stat-val" id="stBlacklisted">—</div><div class="stat-lbl">Blacklisted Tokens</div></div>
       <div class="stat"><div class="stat-val" id="stActiveFails">—</div><div class="stat-lbl">Active Fail Counters</div></div>
       <div class="stat"><div class="stat-val" id="stRateLimits">—</div><div class="stat-lbl">Rate Limit Keys</div></div>
+      <div class="stat"><div class="stat-val" id="stDbUsers">—</div><div class="stat-lbl">DB Users</div></div>
+      <div class="stat"><div class="stat-val" id="stDbLogs">—</div><div class="stat-lbl">DB Login Logs</div></div>
+      <div class="stat"><div class="stat-val" id="stDbScanLogs">—</div><div class="stat-lbl">DB Scan Logs</div></div>
+      <div class="stat"><div class="stat-val" id="stDbLookupLogs">—</div><div class="stat-lbl">DB Lookup Logs</div></div>
     </div>
 
     <div class="section">
-      <div class="section-head">
-        <div class="section-title">Environment</div>
-      </div>
+      <div class="section-head"><div class="section-title">Environment</div></div>
       <div class="env-grid" id="envGrid"></div>
     </div>
 
     <div class="section">
       <div class="section-head">
-        <div class="section-title">Recent Scans (cached)</div>
+        <div class="section-title">Scan Analytics</div>
         <div class="section-actions">
-          <button class="btn sm" id="clearAllCacheBtn">Clear All Cache</button>
+          <button class="btn sm" id="scanStatsRefreshBtn" type="button">Refresh</button>
         </div>
       </div>
-      <table>
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-val" id="anTotalScans">—</div><div class="stat-lbl">Total Scans</div></div>
+        <div class="stat"><div class="stat-val" id="anTotalEmails">—</div><div class="stat-lbl">Emails Found</div></div>
+        <div class="stat"><div class="stat-val" id="anUniqueTargets">—</div><div class="stat-lbl">Unique Targets</div></div>
+        <div class="stat"><div class="stat-val" id="anUniqueRequesters">—</div><div class="stat-lbl">Unique Requesters</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div style="border:1px solid var(--border);background:var(--bg-elev);padding:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase;margin-bottom:12px;">Scans / Day</div>
+          <div id="chartScans" style="width:100%;height:180px;"></div>
+        </div>
+        <div style="border:1px solid var(--border);background:var(--bg-elev);padding:16px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase;margin-bottom:12px;">Top Targets</div>
+          <div id="chartTargets" style="width:100%;min-height:180px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Lookup Activity (all tools)</div>
+        <div class="section-actions">
+          <button class="btn sm" id="lookupLogRefreshBtn" type="button">Refresh</button>
+          <button class="btn sm" id="lookupLogClearBtn" type="button">Clear Log</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>Tool</th><th>User</th><th>Query</th><th>Status</th><th>Duration</th></tr></thead>
+        <tbody id="lookupLogBody"><tr><td colspan="6" class="empty">// loading...</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Scan Logs (Neon DB)</div>
+        <div class="section-actions">
+          <input id="scanLogSearch" class="search-input" placeholder="Search target/requester/ip..." />
+          <button class="btn sm" id="scanLogsRefreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>Target</th><th>Requester</th><th>IP / Geo</th><th>Result</th><th>Mode</th></tr></thead>
+        <tbody id="scanLogsBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">User Lookup</div>
+        <div class="section-actions">
+          <input id="lookupUserId" class="search-input" placeholder="Discord user ID..." />
+          <button class="btn sm" id="lookupBtn" type="button">Lookup</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody id="lookupBody"><tr><td colspan="2" class="empty">// enter a Discord ID to inspect user data</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Recent Scans (Cached)</div>
+        <div class="section-actions">
+          <button class="btn sm" id="clearAllCacheBtn" type="button">Clear All Cache</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Username</th><th>Emails</th><th>Repos</th><th>Action</th></tr></thead>
         <tbody id="scansBody"></tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="section">
       <div class="section-head">
-        <div class="section-title">Fail Counters</div>
-        <div class="section-actions"></div>
+        <div class="section-title">Login Users (Neon DB)</div>
+        <div class="section-actions">
+          <input id="dbUserSearch" class="search-input" placeholder="Search user/email/ip..." />
+          <button class="btn sm" id="dbUsersRefreshBtn" type="button">Refresh</button>
+          <button class="btn sm" id="dbUsersExportBtn" type="button">Export CSV</button>
+        </div>
       </div>
-      <table>
+      <div class="table-wrap"><table>
+        <thead><tr><th>User</th><th>Email</th><th>IP</th><th>Logins</th><th>Last Login</th></tr></thead>
+        <tbody id="dbUsersBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Login Logs (Neon DB)</div>
+        <div class="section-actions">
+          <button class="btn sm" id="dbLogsRefreshBtn" type="button">Refresh</button>
+          <button class="btn sm" id="dbLogsExportBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>User</th><th>Email</th><th>IP</th></tr></thead>
+        <tbody id="dbLogsBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-title">Fail Counters</div></div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Discord ID</th><th>Attempts</th><th>Action</th></tr></thead>
         <tbody id="failsBody"></tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="section">
       <div class="section-head">
-        <div class="section-title">Blacklisted Users (from env vars)</div>
+        <div class="section-title">User Blacklist</div>
+        <div class="section-actions">
+          <button class="btn sm" id="blRefreshBtn" type="button">Refresh</button>
+        </div>
       </div>
-      <table>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <input id="blUserId" class="search-input" placeholder="Discord User ID (17-19 digits)" style="min-width:220px;flex:1;" />
+        <input id="blReason" class="search-input" placeholder="Reason (optional)" style="min-width:180px;flex:1;" />
+        <button class="btn sm" id="blAddBtn" type="button">Add to Blacklist</button>
+      </div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;">Admin-managed (KV)</div>
+      <div class="table-wrap" style="margin-bottom:16px;"><table>
+        <thead><tr><th>Discord ID</th><th>Reason</th><th>Added</th><th>Action</th></tr></thead>
+        <tbody id="kvBlacklistBody"></tbody>
+      </table></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;">Env-configured (read-only)</div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Discord ID</th><th>Reason</th><th>Env Key</th></tr></thead>
         <tbody id="blacklistBody"></tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="section">
-      <div class="section-head">
-        <div class="section-title">Special Users (from env vars)</div>
-      </div>
-      <table>
+      <div class="section-head"><div class="section-title">Special Users (Env)</div></div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Discord ID</th><th>Env Key</th></tr></thead>
         <tbody id="specialBody"></tbody>
-      </table>
+      </table></div>
     </div>
-
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script>
 (function () {
   'use strict';
@@ -162,7 +293,7 @@ tr:hover td{background:#040404}
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
   }
 
-  let adminToken = sessionStorage.getItem('antisec_admin_token') || null;
+  let adminToken = sessionStorage.getItem('mono_admin_token') || null;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -178,7 +309,8 @@ tr:hover td{background:#040404}
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify(body),
     });
-    return res.json();
+    const text = await res.text();
+    try { return JSON.parse(text); } catch { return { ok: false, error: text.slice(0, 200) || ('HTTP ' + res.status) }; }
   }
 
   async function doLogin() {
@@ -192,12 +324,12 @@ tr:hover td{background:#040404}
       const data = await api('login', { password: pw });
       if (data.ok && data.token) {
         adminToken = data.token;
-        sessionStorage.setItem('antisec_admin_token', adminToken);
+        sessionStorage.setItem('mono_admin_token', adminToken);
         document.getElementById('loginWrap').style.display = 'none';
         document.getElementById('dashWrap').style.display  = 'block';
         loadAll();
       } else {
-        errEl.textContent = '// ' + esc(data.error || 'Invalid password');
+        errEl.textContent = '// ' + san(data.error || 'Invalid password', 120);
       }
     } catch {
       errEl.textContent = '// Network error';
@@ -208,7 +340,7 @@ tr:hover td{background:#040404}
   }
 
   function doLogout() {
-    sessionStorage.removeItem('antisec_admin_token');
+    sessionStorage.removeItem('mono_admin_token');
     adminToken = null;
     document.getElementById('dashWrap').style.display  = 'none';
     document.getElementById('loginWrap').style.display = 'flex';
@@ -223,6 +355,10 @@ tr:hover td{background:#040404}
     document.getElementById('stBlacklisted').textContent    = data.blacklistedTokens;
     document.getElementById('stActiveFails').textContent    = data.activeFails;
     document.getElementById('stRateLimits').textContent     = data.rateLimitKeys;
+    const dbU = document.getElementById('stDbUsers'); if (dbU) dbU.textContent = data.dbUsers ?? '—';
+    const dbL = document.getElementById('stDbLogs');  if (dbL) dbL.textContent = data.dbLoginLogs ?? '—';
+    const dbS = document.getElementById('stDbScanLogs'); if (dbS) dbS.textContent = data.dbScanLogs ?? '—';
+    const dbK = document.getElementById('stDbLookupLogs'); if (dbK) dbK.textContent = data.dbLookupLogs ?? '—';
 
     const envGrid = document.getElementById('envGrid');
     envGrid.innerHTML = '';
@@ -235,7 +371,7 @@ tr:hover td{background:#040404}
     envItems.forEach(([key, ok]) => {
       const d = document.createElement('div');
       d.className = 'env-item';
-      d.innerHTML = `<span class="env-key">${esc(key)}</span><span class="env-val ${ok ? 'ok' : 'missing'}">${ok ? '✓ set' : '✗ missing'}</span>`;
+      d.innerHTML = `<span class="env-key">${esc(key)}</span><span class="env-val ${ok ? 'ok' : 'missing'}">${ok ? 'set' : 'missing'}</span>`;
       envGrid.appendChild(d);
     });
     ['GUILD_ID','ROLE_ID'].forEach((label, i) => {
@@ -253,7 +389,7 @@ tr:hover td{background:#040404}
     } else {
       data.blacklist.forEach(function (u) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="id">${esc(san(u.id,20))}</td><td class="reason-text">${esc(san(u.reason,100))}</td><td class="id">${esc(san(u.envKey,20))}</td>`;
+        tr.innerHTML = `<td class="id">${esc(san(u.id,20))}</td><td class="reason-text">${esc(san(u.reason,100))}</td><td class="id">${esc(san(u.envKey || 'ENV',20))}</td>`;
         bl.appendChild(tr);
       });
     }
@@ -283,7 +419,7 @@ tr:hover td{background:#040404}
     data.scans.forEach(function (s) {
       const tr = document.createElement('tr');
       const username = san(s.username, 39).replace(/[^a-zA-Z0-9\-]/g, '');
-      tr.innerHTML = `<td>@${esc(username)}</td><td>${Number(s.emailCount)||0}</td><td>${Number(s.repoCount)||0}</td><td><button class="btn sm clear-cache-btn" data-u="${esc(username)}">Clear</button></td>`;
+      tr.innerHTML = `<td>@${esc(username)}</td><td>${Number(s.emailCount)||0}</td><td>${Number(s.repoCount)||0}</td><td><button class="btn sm clear-cache-btn" data-u="${esc(username)}" type="button">Clear</button></td>`;
       tbody.appendChild(tr);
     });
     tbody.querySelectorAll('.clear-cache-btn').forEach(function (btn) {
@@ -310,7 +446,7 @@ tr:hover td{background:#040404}
     data.fails.forEach(function (f) {
       const uid = san(f.uid, 19).replace(/[^\d]/g, '');
       const tr  = document.createElement('tr');
-      tr.innerHTML = `<td class="id">${esc(uid)}</td><td class="${f.count >= 3 ? 'count-high' : ''}">${Number(f.count)||0}</td><td><button class="btn sm reset-fail-btn" data-uid="${esc(uid)}">Reset</button></td>`;
+      tr.innerHTML = `<td class="id">${esc(uid)}</td><td class="${f.count >= 3 ? 'count-high' : ''}">${Number(f.count)||0}</td><td><button class="btn sm reset-fail-btn" data-uid="${esc(uid)}" type="button">Reset</button></td>`;
       tbody.appendChild(tr);
     });
     tbody.querySelectorAll('.reset-fail-btn').forEach(function (btn) {
@@ -325,16 +461,349 @@ tr:hover td{background:#040404}
     });
   }
 
+  function csvEscape(v){ const s=String(v??''); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  function downloadCsv(filename, headers, rows){
+    const lines=[headers.join(',')].concat(rows.map(r=>headers.map(h=>csvEscape(r[h])).join(',')));
+    const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  let lastDbUsers=[]; let lastDbLogs=[];
+  async function loadDbUsers(){
+    const q=(document.getElementById('dbUserSearch')?.value||'').trim();
+    const data = await api('db_users', { search: q, limit: 100, offset: 0 });
+    const tbody=document.getElementById('dbUsersBody');
+    if(!tbody) return;
+    tbody.innerHTML='';
+    if(!data.ok){ tbody.innerHTML='<tr><td colspan="5" class="empty">// '+esc(san(data.error||'failed',120))+'</td></tr>'; return; }
+    lastDbUsers = Array.isArray(data.users)?data.users:[];
+    if(!lastDbUsers.length){ tbody.innerHTML='<tr><td colspan="5" class="empty">// no users</td></tr>'; return; }
+    lastDbUsers.forEach(u=>{
+      const tr=document.createElement('tr');
+      const when=u.lastLoginAt?new Date(u.lastLoginAt).toLocaleString():'';
+      tr.innerHTML='<td><div>'+esc(san(u.username,60))+'</div><div class="id">'+esc(san(u.discordId,30))+'</div></td><td>'+esc(san(u.email,120))+'</td><td class="id">'+esc(san(u.ip,45))+'</td><td>'+Number(u.loginCount||0)+'</td><td class="id">'+esc(san(when,40))+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadDbLogs(){
+    const data = await api('db_login_logs', { limit: 100, offset: 0 });
+    const tbody=document.getElementById('dbLogsBody');
+    if(!tbody) return;
+    tbody.innerHTML='';
+    if(!data.ok){ tbody.innerHTML='<tr><td colspan="4" class="empty">// '+esc(san(data.error||'failed',120))+'</td></tr>'; return; }
+    lastDbLogs = Array.isArray(data.logs)?data.logs:[];
+    if(!lastDbLogs.length){ tbody.innerHTML='<tr><td colspan="4" class="empty">// no logs</td></tr>'; return; }
+    lastDbLogs.forEach(l=>{
+      const tr=document.createElement('tr');
+      const when=l.createdAt?new Date(l.createdAt).toLocaleString():'';
+      tr.innerHTML='<td class="id">'+esc(san(when,40))+'</td><td><div>'+esc(san(l.username,60))+'</div><div class="id">'+esc(san(l.discordId,30))+'</div></td><td>'+esc(san(l.email,120))+'</td><td class="id">'+esc(san(l.ip,45))+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function lookupUser() {
+    const raw = (document.getElementById('lookupUserId')?.value || '').trim();
+    const uid = san(raw, 20).replace(/[^\d]/g, '');
+    const tbody = document.getElementById('lookupBody');
+    if (!uid || !/^\d{17,19}$/.test(uid)) {
+      tbody.innerHTML = '<tr><td colspan="2" class="empty">// enter a valid Discord ID (17-19 digits)</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '<tr><td colspan="2" class="empty">// loading...</td></tr>';
+    try {
+      const [kvRes, dbRes, logsRes] = await Promise.all([
+        api('user_lookup', { userId: uid }),
+        api('db_users', { search: uid, limit: 5, offset: 0 }),
+        api('db_login_logs', { discordId: uid, limit: 5, offset: 0 }),
+      ]);
+
+      const rows = [];
+      const add = (k, v) => rows.push([k, v == null || v === '' ? '—' : String(v)]);
+
+      add('Discord ID', uid);
+
+      if (dbRes && dbRes.ok && Array.isArray(dbRes.users)) {
+        const u = dbRes.users.find(x => String(x.discordId) === uid) || dbRes.users[0];
+        if (u) {
+          add('DB Username', san(u.username, 60));
+          add('DB Handle', san(u.handle, 60));
+          add('DB Email', san(u.email, 120));
+          add('DB IP', san(u.ip, 45));
+          add('DB Login Count', Number(u.loginCount || 0));
+          add('DB First Login', u.firstLoginAt ? new Date(u.firstLoginAt).toLocaleString() : '—');
+          add('DB Last Login', u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—');
+          add('DB Avatar', san(u.avatar, 200));
+        } else {
+          add('DB Record', 'Not found');
+        }
+      } else {
+        add('DB Record', dbRes?.error || 'Unavailable');
+      }
+
+      if (kvRes && kvRes.ok) {
+        add('Active Session', kvRes.hasActiveSession ? 'Yes' : 'No');
+        add('Session IP', kvRes.sessionIp || '—');
+        add('Fail Count', Number(kvRes.failCount || 0));
+        add('Confirmed', kvRes.isConfirmed ? 'Yes' : 'No');
+        add('Confirmed Until', kvRes.confirmedUntil ? new Date(kvRes.confirmedUntil).toLocaleString() : '—');
+        const blSrc = kvRes.blacklistSource ? ` [${san(kvRes.blacklistSource,10)}]` : '';
+        add('Blacklisted', kvRes.isBlacklisted ? ('Yes' + blSrc + ' — ' + san(kvRes.blacklistReason || '', 100)) : 'No');
+        add('Special User', kvRes.isSpecial ? ('Yes — ' + san(kvRes.specialKey || '', 40)) : 'No');
+      } else {
+        add('KV Status', kvRes?.error || 'Unavailable');
+      }
+
+      if (logsRes && logsRes.ok && Array.isArray(logsRes.logs)) {
+        add('Recent DB Logs', logsRes.logs.length ? logsRes.logs.length + ' shown' : 'None');
+      }
+
+      tbody.innerHTML = '';
+      rows.forEach(([k,v]) => {
+        const tr = document.createElement('tr');
+        const tdK = document.createElement('td');
+        tdK.className = 'id';
+        tdK.textContent = k;
+        const tdV = document.createElement('td');
+        tdV.textContent = v;
+        tdV.style.color = 'var(--text)';
+        tdV.style.whiteSpace = 'normal';
+        tdV.style.wordBreak = 'break-word';
+        tr.appendChild(tdK);
+        tr.appendChild(tdV);
+        tbody.appendChild(tr);
+      });
+
+      if (logsRes && logsRes.ok && Array.isArray(logsRes.logs) && logsRes.logs.length) {
+        const sep = document.createElement('tr');
+        sep.innerHTML = '<td colspan="2" class="empty" style="color:var(--text-muted)">// recent login logs</td>';
+        tbody.appendChild(sep);
+        logsRes.logs.forEach(l => {
+          const tr = document.createElement('tr');
+          const when = l.createdAt ? new Date(l.createdAt).toLocaleString() : '';
+          const tdK = document.createElement('td');
+          tdK.className = 'id';
+          tdK.textContent = when || 'log';
+          const tdV = document.createElement('td');
+          tdV.style.whiteSpace = 'normal';
+          tdV.style.wordBreak = 'break-word';
+          tdV.textContent = san(l.username,60) + ' · ' + san(l.email,120) + ' · ' + san(l.ip,45);
+          tr.appendChild(tdK);
+          tr.appendChild(tdV);
+          tbody.appendChild(tr);
+        });
+      }
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="2" class="empty">// lookup failed</td></tr>';
+    }
+  }
+
+  let lastScanLogs=[];
+  function renderScanLineChart(containerId, points) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!points.length) { el.innerHTML = '<div class="empty" style="padding:40px 0">// no scan data yet</div>'; return; }
+    const w = Math.max(el.clientWidth || 320, 320), h = 180, pad = {l:28,r:8,t:10,b:24};
+    const max = Math.max(1, ...points.map(p=>p.scans));
+    const innerW = w - pad.l - pad.r, innerH = h - pad.t - pad.b;
+    const x = i => pad.l + (points.length===1 ? innerW/2 : (i/(points.length-1))*innerW);
+    const y = v => pad.t + innerH - (v/max)*innerH;
+    const line = points.map((p,i)=>`${i===0?'M':'L'}${x(i).toFixed(1)},${y(p.scans).toFixed(1)}`).join(' ');
+    const area = `${line} L${x(points.length-1).toFixed(1)},${(pad.t+innerH).toFixed(1)} L${x(0).toFixed(1)},${(pad.t+innerH).toFixed(1)} Z`;
+    const grid = [0,0.5,1].map(f=>{ const gv=max*f; const yy=y(gv); return `<line x1="${pad.l}" y1="${yy}" x2="${w-pad.r}" y2="${yy}" stroke="#222" stroke-width="1"/><text x="${pad.l-4}" y="${yy+3}" text-anchor="end" font-size="9" fill="#555" font-family="IBM Plex Mono,monospace">${Math.round(gv)}</text>`; }).join('');
+    const dots = points.map((p,i)=>`<g><circle cx="${x(i).toFixed(1)}" cy="${y(p.scans).toFixed(1)}" r="3" fill="#fff"><title>${esc(p.day)}: ${p.scans} scans, ${p.emails} emails</title></circle></g>`).join('');
+    const labels = points.map((p,i)=>{
+      const every = points.length>10 ? Math.ceil(points.length/6) : 1;
+      if (i%every!==0 && i!==points.length-1) return '';
+      const d=p.day.slice(5);
+      return `<text x="${x(i).toFixed(1)}" y="${h-6}" text-anchor="middle" font-size="9" fill="#555" font-family="IBM Plex Mono,monospace">${esc(d)}</text>`;
+    }).join('');
+    el.innerHTML = `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block">${grid}<path d="${area}" fill="rgba(255,255,255,0.06)"></path><path d="${line}" fill="none" stroke="#fff" stroke-width="1.5"></path>${dots}${labels}</svg>`;
+  }
+
+  function renderTargetBars(containerId, targets) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!targets.length) { el.innerHTML = '<div class="empty" style="padding:40px 0">// no targets yet</div>'; return; }
+    const max = Math.max(1, ...targets.map(t=>t.scans));
+    el.innerHTML = targets.map(t=>{
+      const pct = Math.max(2, (t.scans/max)*100);
+      return `<div style="display:grid;grid-template-columns:minmax(80px,1fr) 2fr 36px;gap:8px;align-items:center;margin-bottom:10px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(t.target)}">${esc(t.target)}</div>
+        <div style="height:8px;background:#141414;border:1px solid #222;overflow:hidden"><div style="height:100%;width:${pct}%;background:#fff"></div></div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:#888;text-align:right">${t.scans}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function loadScanStats() {
+    const data = await api('scan_stats', { days: 14 });
+    if (!data.ok) {
+      const msg = data.error === 'DATABASE_URL not configured' ? 'DB not configured' : (data.error || 'Unavailable');
+      ['anTotalScans','anTotalEmails','anUniqueTargets','anUniqueRequesters'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='—'; });
+      const c1=document.getElementById('chartScans'); if(c1) c1.innerHTML=`<div class="empty" style="padding:40px 0">// ${esc(msg)}</div>`;
+      const c2=document.getElementById('chartTargets'); if(c2) c2.innerHTML=`<div class="empty" style="padding:40px 0">// ${esc(msg)}</div>`;
+      return;
+    }
+    const tot = data.totals || {};
+    const fmtN = (v)=> (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US');
+    const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=fmtN(v); };
+    set('anTotalScans', tot.total_scans); set('anTotalEmails', tot.total_emails);
+    set('anUniqueTargets', tot.unique_targets); set('anUniqueRequesters', tot.unique_requesters);
+    renderScanLineChart('chartScans', Array.isArray(data.daily)?data.daily:[]);
+    renderTargetBars('chartTargets', Array.isArray(data.topTargets)?data.topTargets:[]);
+  }
+
+  async function loadScanLogs() {
+    const tbody = document.getElementById('scanLogsBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">// loading...</td></tr>';
+    const search = san(document.getElementById('scanLogSearch')?.value || '', 100).trim();
+    const data = await api('scan_logs', { search, limit: 50, offset: 0 });
+    if (!data.ok) {
+      const msg = data.error === 'DATABASE_URL not configured' ? '// DATABASE_URL not configured' : `// ${esc(data.error||'failed')}`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">${msg}</td></tr>`;
+      lastScanLogs=[]; return;
+    }
+    lastScanLogs = Array.isArray(data.logs)?data.logs:[];
+    if (!lastScanLogs.length) { tbody.innerHTML='<tr><td colspan="6" class="empty">// no scan logs</td></tr>'; return; }
+    tbody.innerHTML = '';
+    lastScanLogs.forEach(r => {
+      const tr = document.createElement('tr');
+      const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—';
+      const geo = [r.city,r.country].filter(Boolean).join(', ');
+      const ipGeo = [r.requesterIp, geo].filter(Boolean).join(' · ') || '—';
+      const who = [r.requesterName, r.requesterId].filter(Boolean).join(' / ') || '—';
+      const res = `${r.emailCount} emails · ${r.repoCount} repos`;
+      const mode = `${r.scanDepth||'normal'}${r.fromCache?' · cache':''}`;
+      const cells = [when, r.target||'—', who, ipGeo, res, mode];
+      cells.forEach((c,i)=>{ const td=document.createElement('td'); td.textContent=c; if(i===0) td.className='id'; td.style.whiteSpace='normal'; td.style.wordBreak='break-word'; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadKvBlacklist() {
+    const tbody = document.getElementById('kvBlacklistBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">// loading...</td></tr>';
+    const data = await api('kv_blacklist_list');
+    if (!data.ok) {
+      tbody.innerHTML = `<tr><td colspan="4" class="empty">// ${esc(data.error || 'failed')}</td></tr>`;
+      return;
+    }
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">// no admin-managed blacklisted users</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    entries.forEach(e => {
+      const tr = document.createElement('tr');
+      const when = e.addedAt ? new Date(e.addedAt).toLocaleString() : '—';
+      tr.innerHTML = `<td class="id">${esc(san(e.uid,20))}</td><td class="reason-text">${esc(san(e.reason,100))}</td><td>${esc(when)}</td><td><button class="btn sm" data-bl-remove="${esc(san(e.uid,20))}">Remove</button></td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('[data-bl-remove]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const uid = btn.getAttribute('data-bl-remove') || '';
+        if (!/^\d{17,19}$/.test(uid)) return;
+        btn.disabled = true;
+        const res = await api('kv_blacklist_remove', { userId: uid });
+        if (res.ok) { showToast('Removed from blacklist'); loadKvBlacklist(); loadStats().catch(()=>{}); }
+        else { showToast(res.error || 'Failed'); btn.disabled = false; }
+      });
+    });
+  }
+
+  async function addKvBlacklist() {
+    const uid = san(document.getElementById('blUserId')?.value || '', 20).replace(/[^\d]/g, '');
+    const reason = san(document.getElementById('blReason')?.value || '', 100).trim();
+    if (!/^\d{17,19}$/.test(uid)) { showToast('Enter a valid Discord ID (17-19 digits)'); return; }
+    const btn = document.getElementById('blAddBtn');
+    if (btn) btn.disabled = true;
+    const res = await api('kv_blacklist_add', { userId: uid, reason: reason || 'Admin blacklisted' });
+    if (btn) btn.disabled = false;
+    if (res.ok) {
+      document.getElementById('blUserId').value = '';
+      document.getElementById('blReason').value = '';
+      showToast('User blacklisted');
+      loadKvBlacklist();
+      loadStats().catch(()=>{});
+    } else {
+      showToast(res.error || 'Failed');
+    }
+  }
+
+  const TOOL_LABEL = { github:'GitHub', email:'Email', exposure:'Exposure', ip:'IP', domain:'Domain', username:'Username' };
+
+  async function loadLookupLog() {
+    const tbody = document.getElementById('lookupLogBody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">// loading...</td></tr>';
+    const data = await api('lookup_log');
+    if (!data.ok) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">// ' + esc(data.error || 'failed') + '</td></tr>';
+      return;
+    }
+    const log = Array.isArray(data.log) ? data.log : [];
+    if (!log.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">// no lookups recorded yet</td></tr>'; return; }
+    tbody.innerHTML = '';
+    log.forEach(e => {
+      const tr = document.createElement('tr');
+      const when = e.at ? new Date(e.at).toLocaleString() : '—';
+      const tool = TOOL_LABEL[e.tool] || e.tool || '—';
+      const user = e.userId ? '<span class="id">' + esc(san(e.userId, 20)) + '</span>' : '<span class="id">—</span>';
+      const query = esc(san(e.query, 80));
+      const status = esc(san(e.status, 16));
+      const dur = (e.durationMs != null) ? e.durationMs + 'ms' : '—';
+      tr.innerHTML = '<td class="id">' + esc(when) + '</td><td>' + esc(tool) + '</td><td>' + user + '</td><td style="white-space:normal;word-break:break-word">' + query + '</td><td>' + status + '</td><td>' + esc(dur) + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
   function loadAll() {
-    loadStats();
-    loadScans();
-    loadFails();
+    loadStats().catch(()=>{});
+    loadScans().catch(()=>{});
+    loadFails().catch(()=>{});
+    loadDbUsers().catch(()=>{});
+    loadDbLogs().catch(()=>{});
+    loadScanStats().catch(()=>{});
+    loadScanLogs().catch(()=>{});
+    loadKvBlacklist().catch(()=>{});
+    loadLookupLog().catch(()=>{});
   }
 
   document.getElementById('loginBtn').addEventListener('click', doLogin);
   document.getElementById('adminPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
   document.getElementById('logoutBtn').addEventListener('click', doLogout);
   document.getElementById('refreshBtn').addEventListener('click', function () { loadAll(); showToast('Refreshed'); });
+  document.getElementById('dbUsersRefreshBtn')?.addEventListener('click', function(){ loadDbUsers(); });
+  document.getElementById('dbLogsRefreshBtn')?.addEventListener('click', function(){ loadDbLogs(); });
+  document.getElementById('dbUserSearch')?.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); loadDbUsers(); } });
+  document.getElementById('scanStatsRefreshBtn')?.addEventListener('click', function(){ loadScanStats(); showToast('Scan stats refreshed'); });
+  document.getElementById('scanLogsRefreshBtn')?.addEventListener('click', function(){ loadScanLogs(); showToast('Scan logs refreshed'); });
+  document.getElementById('lookupLogRefreshBtn')?.addEventListener('click', function(){ loadLookupLog(); showToast('Lookup activity refreshed'); });
+  document.getElementById('lookupLogClearBtn')?.addEventListener('click', async function () {
+    if (!confirm('Clear the global lookup activity log?')) return;
+    const res = await api('clear_lookup_log');
+    showToast(res.message || res.error || 'Done');
+    await loadLookupLog();
+  });
+  document.getElementById('scanLogSearch')?.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); loadScanLogs(); } });
+  document.getElementById('lookupBtn')?.addEventListener('click', lookupUser);
+  document.getElementById('lookupUserId')?.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); lookupUser(); } });
+  document.getElementById('blAddBtn')?.addEventListener('click', addKvBlacklist);
+  document.getElementById('blRefreshBtn')?.addEventListener('click', function(){ loadKvBlacklist().catch(()=>{}); });
+  document.getElementById('blReason')?.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addKvBlacklist(); } });
+  document.getElementById('blUserId')?.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addKvBlacklist(); } });
+  document.getElementById('dbUsersExportBtn')?.addEventListener('click', function(){
+    if(!lastDbUsers.length) return showToast('No users to export');
+    downloadCsv('mono-db-users.csv', ['discordId','username','handle','email','ip','loginCount','firstLoginAt','lastLoginAt'], lastDbUsers);
+  });
+  document.getElementById('dbLogsExportBtn')?.addEventListener('click', function(){
+    if(!lastDbLogs.length) return showToast('No logs to export');
+    downloadCsv('mono-db-login-logs.csv', ['id','discordId','username','email','ip','createdAt'], lastDbLogs);
+  });
   document.getElementById('clearAllCacheBtn').addEventListener('click', async function () {
     if (!confirm('Clear ALL scan cache?')) return;
     const data = await api('clear_all_scan_cache');
