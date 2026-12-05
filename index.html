@@ -37,87 +37,106 @@
   <!-- ============ HOME PAGE ============ -->
   <div class="tool-panel" id="toolHome">
     <div class="home-hero">
-      <div class="home-eyebrow">Open Source Intelligence</div>
-      <div class="home-logo"><span class="brand">mono.</span><span class="home-logo-tag">OSINT</span></div>
-      <div class="home-logo-underline"></div>
-      <div class="home-tagline">A focused OSINT multitool. Run clean, export-ready intelligence workflows from one interface.</div>
-      <div class="home-cta">
-        <a class="home-cta-btn" href="#/toolkit">Browse the toolkit</a>
-        <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Login with Discord</button>
+      <div class="home-ambient" aria-hidden="true">
+        <div class="home-ambient-grid"></div>
+        <div class="home-ambient-glow"></div>
+        <div class="home-ambient-orbit">
+          <span></span><span></span><span></span>
+        </div>
       </div>
-      <div class="home-stats">
-        <div class="home-stat"><div class="home-stat-num">10</div><div class="home-stat-label">Tools</div></div>
-        <div class="home-stat-sep"></div>
-        <div class="home-stat"><div class="home-stat-num">0</div><div class="home-stat-label">API keys</div></div>
-        <div class="home-stat-sep"></div>
-        <div class="home-stat"><div class="home-stat-num">119</div><div class="home-stat-label">Breach sources</div></div>
-        <div class="home-stat-sep"></div>
-        <div class="home-stat"><div class="home-stat-num">210</div><div class="home-stat-label">Countries mapped</div></div>
+      <div class="home-hero-content">
+        <div class="home-eyebrow"><span class="home-dot"></span>Open Source Intelligence · Defensive</div>
+        <div class="home-logo"><span class="brand">mono.</span><span class="home-logo-tag">OSINT</span></div>
+        <div class="home-logo-underline"></div>
+        <div class="home-tagline">A focused OSINT multitool. Run clean, export-ready intelligence workflows — key-free — from one interface built for real research.</div>
+        <div class="home-cta">
+          <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Browse the toolkit <span class="home-cta-arr">→</span></a>
+          <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Login with Discord</button>
+        </div>
+        <div class="home-stats">
+          <div class="home-stat"><div class="home-stat-num">10</div><div class="home-stat-label">Tools</div></div>
+          <div class="home-stat-sep"></div>
+          <div class="home-stat"><div class="home-stat-num">0</div><div class="home-stat-label">API keys</div></div>
+          <div class="home-stat-sep"></div>
+          <div class="home-stat"><div class="home-stat-num">119</div><div class="home-stat-label">Breach sources</div></div>
+          <div class="home-stat-sep"></div>
+          <div class="home-stat"><div class="home-stat-num">210</div><div class="home-stat-label">Countries mapped</div></div>
+          <div class="home-stat-sep"></div>
+          <div class="home-stat"><div class="home-stat-num">3</div><div class="home-stat-label">Export formats</div></div>
+        </div>
       </div>
     </div>
 
     <div class="home-section" id="homeToolkit">
       <div class="home-section-head">
         <div class="home-section-title">The toolkit</div>
-        <div class="home-section-sub">Pick a tool to open its dedicated workspace.</div>
+        <div class="home-section-sub">Filter by category, then open a tool for its dedicated workspace.</div>
       </div>
-      <div class="tool-grid">
-        <a class="tool-card" href="#/github-to-email">
-          <div class="tool-card-top"><span class="tool-card-no">01</span><span class="tool-card-arrow">→</span></div>
+      <div class="toolkit-filter" id="toolkitFilter" role="tablist" aria-label="Filter tools by category">
+        <button class="filter-tab active" data-cat="all" type="button">All <span class="filter-count">10</span></button>
+        <button class="filter-tab" data-cat="recon" type="button">Recon <span class="filter-count">3</span></button>
+        <button class="filter-tab" data-cat="leaks" type="button">Leaks <span class="filter-count">3</span></button>
+        <button class="filter-tab" data-cat="location" type="button">Location <span class="filter-count">2</span></button>
+        <button class="filter-tab" data-cat="files" type="button">Files <span class="filter-count">1</span></button>
+        <button class="filter-tab" data-cat="history" type="button">History <span class="filter-count">1</span></button>
+      </div>
+      <div class="tool-grid" id="toolGrid">
+        <a class="tool-card" data-cat="recon" href="#/github-to-email">
+          <div class="tool-card-head"><div class="tool-card-icon">⌘</div><span class="tool-card-no">01</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">GitHub OSINT</div>
           <div class="tool-card-desc">Scan public GitHub profiles for email intelligence.</div>
           <div class="tool-card-tags"><span>Key-free</span><span>Public data</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/emailbreach">
-          <div class="tool-card-top"><span class="tool-card-no">02</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="leaks" href="#/emailbreach">
+          <div class="tool-card-head"><div class="tool-card-icon">✉</div><span class="tool-card-no">02</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">Email Breach</div>
           <div class="tool-card-desc">Check an email across breach databases.</div>
           <div class="tool-card-tags"><span>119 sources</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/exposure-check">
-          <div class="tool-card-top"><span class="tool-card-no">03</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="leaks" href="#/exposure-check">
+          <div class="tool-card-head"><div class="tool-card-icon">⚠</div><span class="tool-card-no">03</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">Exposure Check</div>
           <div class="tool-card-desc">Find leaked credentials tied to an email.</div>
           <div class="tool-card-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/ip-exposure">
-          <div class="tool-card-top"><span class="tool-card-no">04</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="leaks" href="#/ip-exposure">
+          <div class="tool-card-head"><div class="tool-card-icon">⛨</div><span class="tool-card-no">04</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">IP Exposure</div>
           <div class="tool-card-desc">Find leaked credentials tied to an IP address.</div>
           <div class="tool-card-tags"><span>Web-scraped</span><span>Key-free</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/ip-lookup">
-          <div class="tool-card-top"><span class="tool-card-no">05</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="location" href="#/ip-lookup">
+          <div class="tool-card-head"><div class="tool-card-icon">◎</div><span class="tool-card-no">05</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">IP / Host Lookup</div>
           <div class="tool-card-desc">Geolocate and investigate any IP or host.</div>
           <div class="tool-card-tags"><span>World map</span><span>CDN detect</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/domain-lookup">
-          <div class="tool-card-top"><span class="tool-card-no">06</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Domain Lookup</div>
-          <div class="tool-card-desc">Registration, DNS and certificates for a domain.</div>
-          <div class="tool-card-tags"><span>WHOIS</span><span>DNS</span><span>Certs</span></div>
-        </a>
-        <a class="tool-card" href="#/username-search">
-          <div class="tool-card-top"><span class="tool-card-no">07</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">Username Search</div>
-          <div class="tool-card-desc">Where a username is used across the web.</div>
-          <div class="tool-card-tags"><span>Multi-source</span><span>Key-free</span><span>Export</span></div>
-        </a>
-        <a class="tool-card" href="#/file-metadata">
-          <div class="tool-card-top"><span class="tool-card-no">08</span><span class="tool-card-arrow">→</span></div>
-          <div class="tool-card-title">File Metadata</div>
-          <div class="tool-card-desc">Hashes, EXIF and forensics from any file.</div>
-          <div class="tool-card-tags"><span>6 hashes</span><span>EXIF</span><span>Export</span></div>
-        </a>
-        <a class="tool-card" href="#/geo-to-address">
-          <div class="tool-card-top"><span class="tool-card-no">09</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="location" href="#/geo-to-address">
+          <div class="tool-card-head"><div class="tool-card-icon">⊕</div><span class="tool-card-no">09</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">Coordinates → Address</div>
           <div class="tool-card-desc">Turn latitude and longitude into an address.</div>
           <div class="tool-card-tags"><span>Key-free</span><span>Multi-source</span><span>Export</span></div>
         </a>
-        <a class="tool-card" href="#/activity">
-          <div class="tool-card-top"><span class="tool-card-no">10</span><span class="tool-card-arrow">→</span></div>
+        <a class="tool-card" data-cat="recon" href="#/domain-lookup">
+          <div class="tool-card-head"><div class="tool-card-icon">⌁</div><span class="tool-card-no">06</span><span class="tool-card-arrow">→</span></div>
+          <div class="tool-card-title">Domain Lookup</div>
+          <div class="tool-card-desc">Registration, DNS and certificates for a domain.</div>
+          <div class="tool-card-tags"><span>WHOIS</span><span>DNS</span><span>Certs</span></div>
+        </a>
+        <a class="tool-card" data-cat="recon" href="#/username-search">
+          <div class="tool-card-head"><div class="tool-card-icon">⌥</div><span class="tool-card-no">07</span><span class="tool-card-arrow">→</span></div>
+          <div class="tool-card-title">Username Search</div>
+          <div class="tool-card-desc">Where a username is used across the web.</div>
+          <div class="tool-card-tags"><span>Multi-source</span><span>Key-free</span><span>Export</span></div>
+        </a>
+        <a class="tool-card" data-cat="files" href="#/file-metadata">
+          <div class="tool-card-head"><div class="tool-card-icon">▤</div><span class="tool-card-no">08</span><span class="tool-card-arrow">→</span></div>
+          <div class="tool-card-title">File Metadata</div>
+          <div class="tool-card-desc">Hashes, EXIF and forensics from any file.</div>
+          <div class="tool-card-tags"><span>6 hashes</span><span>EXIF</span><span>Export</span></div>
+        </a>
+        <a class="tool-card" data-cat="history" href="#/activity">
+          <div class="tool-card-head"><div class="tool-card-icon">≡</div><span class="tool-card-no">10</span><span class="tool-card-arrow">→</span></div>
           <div class="tool-card-title">Activity Log</div>
           <div class="tool-card-desc">Your lookup activity, all in one place.</div>
           <div class="tool-card-tags"><span>Per-user</span><span>Live</span><span>Neon-backed</span></div>
@@ -134,22 +153,56 @@
         <div class="feature-card">
           <div class="feature-icon">◇</div>
           <div class="feature-title">Key-free by design</div>
-          <div class="feature-desc">Every tool runs without API keys. Drop in a target and go.</div>
+          <div class="feature-desc">Every tool runs without API keys. Drop in a target and go — no setup, no billing, no friction.</div>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⊕</div>
           <div class="feature-title">Shareable workspaces</div>
-          <div class="feature-desc">Every tool lives at its own path. Deep-link straight to a scan.</div>
+          <div class="feature-desc">Every tool lives at its own path. Deep-link straight to a scan and hand it off to a teammate.</div>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⤓</div>
           <div class="feature-title">Export-ready results</div>
-          <div class="feature-desc">JSON, CSV and copy — results leave the tool in one click.</div>
+          <div class="feature-desc">JSON, CSV and one-click copy — results leave the tool in seconds, structured and clean.</div>
         </div>
         <div class="feature-card">
           <div class="feature-icon">☉</div>
           <div class="feature-title">Live activity log</div>
-          <div class="feature-desc">Every lookup is recorded on your infrastructure, per user.</div>
+          <div class="feature-desc">Every lookup is recorded on your own infrastructure, per user — searchable and auditable.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⌖</div>
+          <div class="feature-title">Real, current data</div>
+          <div class="feature-desc">Live breach sources, live WHOIS/DNS, live geolocation — not stale bundles or cached dumps.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⟳</div>
+          <div class="feature-title">Always improving</div>
+          <div class="feature-desc">Each module is kept current and expanded — the toolkit grows without changing the workflow.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <div class="home-section-head">
+        <div class="home-section-title">The workflow</div>
+        <div class="home-section-sub">Three steps from target to exported intelligence.</div>
+      </div>
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="workflow-no">01</div>
+          <div class="workflow-title">Choose a tool</div>
+          <div class="workflow-desc">Open the workspace that matches your target — a handle, an email, an IP, a domain, a file, or coordinates.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-no">02</div>
+          <div class="workflow-title">Run the scan</div>
+          <div class="workflow-desc">Drop in the target and watch live progress. Deep-scan modes go further when you need more signal.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-no">03</div>
+          <div class="workflow-title">Export the result</div>
+          <div class="workflow-desc">Copy, JSON or CSV. Every run is logged to your activity so nothing is lost between sessions.</div>
         </div>
       </div>
     </div>
@@ -159,9 +212,21 @@
   <div class="tool-page-head" id="toolPageHead">
     <div class="tool-page-head-inner">
       <div class="tool-breadcrumb"><a href="#/">Home</a><span class="bc-sep">/</span><span id="toolBreadcrumbName">Tool</span></div>
-      <div class="tool-page-title" id="toolPageTitle">Tool</div>
+      <div class="tool-page-head-row">
+        <div class="tool-page-identity">
+          <div class="tool-page-icon" id="toolPageIcon">·</div>
+          <div>
+            <div class="tool-page-title" id="toolPageTitle">Tool</div>
+            <div class="tool-page-cat" id="toolPageCat">Tool</div>
+          </div>
+        </div>
+        <div class="tool-page-actions" id="toolPageActions"></div>
+      </div>
       <div class="tool-page-desc" id="toolPageDesc">A focused OSINT workflow.</div>
-      <div class="tool-page-tags" id="toolPageTags"></div>
+      <div class="tool-page-meta">
+        <div class="tool-page-tags" id="toolPageTags"></div>
+        <div class="tool-page-quick" id="toolPageQuick"></div>
+      </div>
     </div>
   </div>
 
