@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="mono — GitHub OSINT. Scan public GitHub profiles for email intelligence.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone()">
+<title>mono. — GitHub OSINT</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
+<link rel="alternate icon" href="/images/mono-mark.png?v=5" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="auth-bar" id="authBar">
+    <div class="brand-mark">mono.<span>OSINT</span></div>
+    <div class="auth-right">
+      <div class="auth-user" id="authUser">
+        <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <span class="auth-name" id="authName"></span>
+        <button class="auth-logout-btn" id="logoutBtn" type="button">Logout</button>
+      </div>
+      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Login with Discord</button>
+    </div>
+  </div>
+
+  <div class="site-nav">
+    <a href="/github-to-email" class="current">GitHub OSINT</a>
+    <a href="/emailbreach" class="">Email Breach</a>
+    <a href="/exposure-check" class="">Exposure Check</a>
+    <a href="/ip-exposure" class="">IP Exposure</a>
+    <a href="/ip-lookup" class="">IP / Host Lookup</a>
+    <a href="/domain-lookup" class="">Domain Lookup</a>
+    <a href="/username-search" class="">Username Search</a>
+    <a href="/file-metadata" class="">File Metadata</a>
+    <a href="/geo-to-address" class="">Coordinates → Address</a>
+    <a href="/activity" class="">Activity Log</a>
+  </div>
+
+  <div class="hero">
+    <div class="logo-eyebrow">Open Source Intelligence</div>
+    <div class="logo"><span class="brand">mono.</span></div>
+    <div class="logo-underline"></div>
+    <div class="logo-sub">Scan public GitHub profiles for email intelligence.</div>
+    <div class="hero-meta">
+      <div class="hero-chip"><b>·</b> Key-free</div>
+      <div class="hero-chip"><b>·</b> Public data</div>
+      <div class="hero-chip"><b>·</b> Export-ready</div>
+    </div>
+  </div>
+
+  <div class="tool-panel active" id="toolGithub">
+
+  <div class="panel input-section">
+    <div class="divider"><div class="divider-label">Target Acquisition</div></div>
+    <div class="input-row-top">
+      <div class="field-label">GitHub Username</div>
+      <div class="depth-bar">
+        <button class="depth-btn active" id="depthNormal" type="button">Fast</button>
+        <button class="depth-btn"        id="depthDeep"   type="button">Deep</button>
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-at">@</div>
+      <input type="text" id="githubInput" placeholder="target_username"
+             autocomplete="off" spellcheck="false" autocapitalize="none"
+             maxlength="39" pattern="[a-zA-Z0-9\-]+" />
+      <button class="btn-scan" id="scanBtn" type="button">
+        <span>Execute</span>
+      </button>
+    </div>
+    <div class="hint">// fast: 1 commit page/repo · deep: 5 pages — more emails, slower</div>
+
+    <div class="progress-block" id="progressBlock">
+      <div class="progress-head">
+        <div class="progress-status" id="statusText">Initializing...</div>
+        <div class="progress-pct" id="pctText">0%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-sub">
+        <div class="progress-sub-fill" id="subFill"></div>
+      </div>
+      <div class="log-block" id="logBlock" aria-live="polite"></div>
+    </div>
+
+    <div class="error-block" id="errorBlock" role="alert">
+      <strong>// Error</strong>
+      <span id="errorMsg"></span>
+      <div id="errorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;"></div>
+    </div>
+  </div>
+
+  <div class="results-block" id="resultsBlock">
+    <div class="profile-strip">
+      <div class="avatar-wrap">
+        <img class="profile-avatar" id="pAvatar" src="" alt="Target avatar" crossorigin="anonymous" referrerpolicy="no-referrer" />
+      </div>
+      <div class="profile-info">
+        <div class="profile-handle"><span class="at">@</span><span id="pLogin"></span></div>
+        <div class="profile-meta" id="pMeta"></div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-num red" id="sEmails">&#8212;</div>
+          <div class="stat-label">Emails</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="sRepos">&#8212;</div>
+          <div class="stat-label">Repos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" style="margin-top:0;margin-bottom:16px">
+      <div class="divider-label">Identified Addresses</div>
+    </div>
+
+    <div class="results-head">
+      <div class="results-title">Email Intelligence Report</div>
+      <div class="results-count" id="resultsCount"></div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" id="filterAll"    type="button">All</button>
+      <button class="filter-btn"        id="filterReal"   type="button">Real</button>
+      <button class="filter-btn"        id="filterSystem" type="button">System</button>
+    </div>
+
+    <div class="limit-warning" id="limitWarning">
+      ⚠ Repo limit reached — results may be incomplete
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <div id="thAddress" class="th-sort" onclick="void 0">Address</div>
+        <div>Identity</div>
+        <div>Repositories</div>
+        <div id="thHits" class="th-sort sort-active" style="text-align:right">Hits ↓</div>
+      </div>
+      <div id="tableBody"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn red-btn" id="btnCopyEmails" type="button">&#x2398; <span id="lblCopy">Copy Emails</span></button>
+      <button class="btn"         id="btnDownloadTxt" type="button">&#x2913; <span id="lblTxt">Download TXT</span></button>
+      <button class="btn"         id="btnCopyJSON"   type="button">&#x2913; <span id="lblJson">Export JSON</span></button>
+      <button class="btn"         id="btnCopyCSV"    type="button">&#x2913; <span id="lblCsv">Export CSV</span></button>
+      <button class="btn"         id="btnNewScan"    type="button">&#x21BA; New Scan</button>
+    </div>
+  </div>
+
+  <div class="history-section" id="historySection" style="display:none;">
+    <div class="divider" style="margin-bottom:16px;">
+      <div class="divider-label">Scan History</div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+  
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-left">mono · OSINT Toolkit</div>
+  <div class="footer-right"><a href="/github-to-email">GitHub OSINT</a> · <a href="/emailbreach">Email Breach</a> · <a href="/exposure-check">Exposure Check</a> · <a href="/ip-exposure">IP Exposure</a> · <a href="/ip-lookup">IP / Host Lookup</a> · <a href="/domain-lookup">Domain Lookup</a> · <a href="/username-search">Username Search</a> · <a href="/file-metadata">File Metadata</a> · <a href="/geo-to-address">Coordinates → Address</a> · <a href="/activity">Activity Log</a> <span>v2.0</span></div>
+</footer>
+
+<script src="/ui.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
