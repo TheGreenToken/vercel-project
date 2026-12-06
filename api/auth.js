@@ -116,7 +116,7 @@ module.exports = async function handler(req, res) {
   function makeState(next) {
     const nonce = crypto.randomBytes(16).toString("hex");
     const ts = Date.now().toString(36);
-    const nextEnc = sanitizeNext(next);
+    const nextEnc = encodeURIComponent(sanitizeNext(next));
     const payload = `${nonce}.${ts}.${nextEnc}`;
     return `${payload}.${signState(payload)}`;
   }
