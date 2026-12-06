@@ -235,6 +235,8 @@
   const emailExposureBlock = $('emailExposureBlock');
   const emailExposureMeta = $('emailExposureMeta');
   const emailExposureBody = $('emailExposureBody');
+  const emailBtnMore = $('emailBtnMore');
+  const emailExposureBtnMore = $('emailExposureBtnMore');
   const emailSummaryBlock = $('emailSummaryBlock');
   const emailPhasePresenceVal = $('emailPhasePresenceVal');
   const emailPhaseIntelVal = $('emailPhaseIntelVal');
@@ -248,6 +250,9 @@
   let currentEmail = '';
   let currentIntel = null;
   let currentExposure = null;
+  let emailPresenceLimit = 20;
+  let emailExposureHits = [];
+  let emailExposureRendered = 0;
 
   function showError(msg, hint) {
     errorMsg.textContent = san(msg, 200);
@@ -303,11 +308,13 @@
   }
 
   function renderResults() {
-    const rows = filteredResults();
+    const all = filteredResults();
+    const rows = all.slice(0, emailPresenceLimit);
     emailTableBody.innerHTML = '';
     if (!rows.length) {
       emailTableBody.innerHTML = '<div class="table-empty">// no results for this filter</div>';
       emailResultsCount.textContent = '0 shown';
+      if (emailBtnMore) emailBtnMore.style.display = 'none';
       return;
     }
     rows.forEach(r => {
@@ -323,6 +330,15 @@
     });
     const found = currentResults.filter(r => r.status === 'found').length;
     emailResultsCount.textContent = `${rows.length} shown · ${found} found · ${currentResults.length} checked`;
+    if (emailBtnMore) {
+      if (all.length > rows.length) {
+        emailBtnMore.style.display = '';
+        emailBtnMore.textContent = `Show more (${all.length - rows.length} left)`;
+      } else {
+        emailBtnMore.style.display = 'none';
+        emailBtnMore.textContent = 'Show more';
+      }
+    }
   }
 
   function kvCell(label, value, cls) {
@@ -370,6 +386,8 @@
       return;
     }
     const hits = Array.isArray(data.hits) ? data.hits : [];
+    emailExposureHits = hits;
+    if (!emailExposureRendered || emailExposureRendered > hits.length) emailExposureRendered = Math.min(window.innerWidth < 640 ? 15 : 25, hits.length);
     const hitCount = data.hitCount ?? hits.length;
     const exposed = hitCount > 0;
     emailExposureMeta.textContent = `${hitCount} leak entry(ies) · ${data.total || 0} pages scanned`;
@@ -382,14 +400,24 @@
     </div>`;
     if (!hits.length) {
       emailExposureBody.innerHTML = banner + `<div class="exp-empty">// no stealer-log exposure found for this address</div>`;
+      if (emailExposureBtnMore) emailExposureBtnMore.style.display = 'none';
       return;
     }
-    const list = hits.slice(0, 40).map(h => `
+    const list = hits.slice(0, emailExposureRendered).map(h => `
       <div class="exp-hit">
         <div class="h-origin">${esc(h.origin || 'unknown source')}</div>
         <div class="h-meta">${esc([h.password, h.email, h.browser, h.os, h.country].filter(Boolean).join(' · ') || '')}</div>
       </div>`).join('');
     emailExposureBody.innerHTML = banner + `<div class="exp-hit-list">${list}</div>`;
+    if (emailExposureBtnMore) {
+      if (hits.length > emailExposureRendered) {
+        emailExposureBtnMore.style.display = '';
+        emailExposureBtnMore.textContent = `Load 25 more (${hits.length - emailExposureRendered} left)`;
+      } else {
+        emailExposureBtnMore.style.display = 'none';
+        emailExposureBtnMore.textContent = 'Load more';
+      }
+    }
   }
 
   async function runIntel(email) {
@@ -406,7 +434,7 @@
   async function runExposure(email) {
     log('Scanning stealer-log exposure...', 'ok');
     try {
-      const res = await fetch('/api/stealer-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, maxPages: 5 }) });
+      const res = await fetch('/api/stealer-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, maxPages: 20 }) });
       const text = await res.text();
       let data; try { data = JSON.parse(text); } catch { data = { error: text.slice(0,120) }; }
       if (res.status === 401) { renderExposure({ error: 'Login required' }); setPhase(emailPhaseExposureVal, emailPhaseExposureDot, 'Login required', 'warn'); return; }
@@ -431,6 +459,11 @@
   $('emailFilterFound').addEventListener('click', () => setFilter('found'));
   $('emailFilterNotFound').addEventListener('click', () => setFilter('not_found'));
   $('emailFilterError').addEventListener('click', () => setFilter('error'));
+
+  $('emailBtnMore').addEventListener('click', () => {
+    emailPresenceLimit += 25;
+    renderResults();
+  });
 
   function saveHistory(entry) {
     try {
@@ -507,6 +540,9 @@
       }
       currentResults = Array.isArray(data.results) ? data.results : [];
       currentFilter = 'all';
+      emailPresenceLimit = window.innerWidth < 640 ? 12 : 20;
+      emailExposureHits = [];
+      emailExposureRendered = 0;
       setFilter('all');
       emailTarget.textContent = san(email, 254);
       emailFoundCount.textContent = String(data.found ?? currentResults.filter(r=>r.status==='found').length);
@@ -544,6 +580,11 @@
     if (!currentEmail) { showError('Enter an email address first.', 'Example: name@example.com'); return; }
     emailExposureBody.innerHTML = '<div class="exp-empty">// scanning stealer-log exposure...</div>';
     runExposure(currentEmail);
+  });
+
+  $('emailExposureBtnMore').addEventListener('click', () => {
+    emailExposureRendered = Math.min(emailExposureHits.length, emailExposureRendered + 25);
+    renderExposure(currentExposure || { hits: emailExposureHits });
   });
 
   $('emailBtnNew').addEventListener('click', () => {
