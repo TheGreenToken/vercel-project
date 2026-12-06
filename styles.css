@@ -591,3 +591,32 @@ button::-moz-focus-inner,a::-moz-focus-inner{border:0;padding:0}
 }
 
 @media (max-width:640px){.table-wrap{max-height:360px}.exp-hit-list{max-height:300px}}
+
+/* ---------- mobile support ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
+button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* keep the primary nav reachable while scrolling long tool pages */
+@media (max-width:640px){
+  .tool-nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--c-border);
+    -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .tool-tab{scroll-snap-align:start;flex-shrink:0}
+  .tool-tab.active{border-bottom-color:var(--ink)}
+  /* iOS auto-zooms on focus when input font < 16px — pin to 16px */
+  input[type="text"]{font-size:16px}
+  .btn-scan{border-left:none;border-top:1px solid var(--c-border-strong)}
+  /* long tokens never force a horizontal scrollbar */
+  .email-service,.email-detail,.h-origin,.h-meta,.progress-status,.tool-index-title,.state-desc,.map-overlay,.phase-val,.kv-val,.ip-cell-val{overflow-wrap:anywhere;word-break:break-word}
+  /* roomier touch targets on dense controls */
+  .filter-btn,.filter-tab,.depth-btn{min-height:var(--touch-min)}
+  .kv-cell,.ip-cell,.phase-chip{min-height:var(--touch-min)}
+  /* avoid the fixed footer covering the last row on small screens */
+  .wrap{padding-bottom:calc(var(--wrap-pad-y) + 60px + env(safe-area-inset-bottom,0px))}
+  footer.footer{padding:0 16px calc(8px + env(safe-area-inset-bottom,0px))}
+  .footer-right{font-size:.6rem}
+}
+/* notch / home-indicator insets for fixed bottom bar */
+@supports (padding:max(0px)){
+  footer.footer{bottom:max(0px,env(safe-area-inset-bottom,0px))}
+}
