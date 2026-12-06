@@ -180,6 +180,32 @@
     if (cta) {
       cta.addEventListener('click', (ev) => { ev.preventDefault(); activateTool('home'); });
     }
+    // Example chips → prefill the quick-scan input and focus it
+    const chips = $('quickScanChips');
+    if (chips) {
+      const qsInput = $('quickScanInput');
+      chips.querySelectorAll('.quick-scan-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (qsInput) { qsInput.value = btn.dataset.value || ''; qsInput.focus(); }
+        });
+      });
+    }
+    // Scroll-reveal for home sections (progressive, reduced-motion safe)
+    try {
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && reveals.length) {
+        const ro = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+          });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+        reveals.forEach(el => ro.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add('in'));
+      }
+    } catch (_) {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    }
     // Unified quick scan → auto-detect, route, prefill + run
     const qsForm = $('quickScanForm');
     if (qsForm) {

@@ -214,8 +214,10 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .feature-desc{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);color:var(--text-muted);margin-top:var(--sp-2);line-height:1.6;max-width:60ch}
 
 /* workflow */
-.workflow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-7)}
-.workflow-step{padding:var(--sp-6);border:1px solid var(--border);background:var(--surface-2);border-radius:var(--r-md)}
+/* workflow */
+.workflow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5)}
+.workflow-step{padding:var(--sp-6);border:1px solid var(--border);background:var(--surface);border-radius:var(--r-md);position:relative;overflow:hidden}
+.workflow-step::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ink)}
 .workflow-no{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);margin-bottom:var(--sp-4);letter-spacing:.06em}
 .workflow-title{font-family:'Newsreader',serif;font-weight:500;font-size:var(--fs-xl);color:var(--text);margin-bottom:var(--sp-3);letter-spacing:-.01em}
 .workflow-desc{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);color:var(--text-muted);line-height:1.65}
@@ -626,3 +628,12 @@ button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-act
 body{overscroll-behavior-y:contain}
 /* keep the sticky table header cheap to repaint while scrolling the table */
 .table-head{will-change:transform}
+
+/* ---------- homepage polish ---------- */
+.quick-scan-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sp-4)}
+.quick-scan-chip{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;padding:6px 13px;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);cursor:pointer;border-radius:var(--r-pill);transition:all var(--dur) var(--ease-out);min-height:var(--touch-min)}
+.quick-scan-chip:hover{border-color:var(--ink);color:var(--text);background:var(--surface-2)}
+.quick-scan-chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
