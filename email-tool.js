@@ -365,7 +365,7 @@
 
   async function runIntel(email) {
     try {
-      const res = await fetch('/api/email-intel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      const res = await fetch('/api/email-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, action: 'intel' }) });
       const text = await res.text();
       const data = JSON.parse(text);
       if (res.ok && !data.error) { renderIntel(data); log(`Intelligence: ${data.classificationLabel} · ${data.domain}`, 'ok'); return; }
