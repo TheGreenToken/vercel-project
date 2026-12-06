@@ -25,6 +25,8 @@
   const highlights = $('fileHighlights');
   const stat1 = $('fileStat1');
   const stat2 = $('fileStat2');
+  const fileHistorySection = $('fileHistorySection');
+  const fileHistoryList = $('fileHistoryList');
 
   let currentData = null;
   let currentFile = null;
@@ -279,6 +281,8 @@
       renderResults();
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'file', query: data.filename, status: data.status } })); } catch (_) {}
+      saveHistory({ filename: data.filename, fileType: data.fileType, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'Metadata extraction failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -366,4 +370,40 @@
 
   // support keyboard: Enter on dropzone opens picker
   dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_file_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.filename !== entry.filename);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_file_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { fileHistorySection.style.display = 'none'; return; }
+      fileHistorySection.style.display = 'block';
+      fileHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.filename || '')}</div>
+            <div class="history-meta">${esc(item.fileType || '')}</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Re-extract">↻</button>
+        `;
+        // The File object can't be persisted — re-open the picker to re-extract.
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); openPicker(); });
+        row.addEventListener('click', () => { openPicker(); });
+        fileHistoryList.appendChild(row);
+      });
+    } catch (_) { fileHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();

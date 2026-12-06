@@ -24,6 +24,8 @@
   const ipValue = $('ipValue');
   const ipType = $('ipType');
   const resultsCount = $('ipResultsCount');
+  const ipHistorySection = $('ipHistorySection');
+  const ipHistoryList = $('ipHistoryList');
   const ipGridBody = $('ipGridBody');
   const mapPin = $('ipMapPin');
   const mapEmpty = $('ipMapEmpty');
@@ -236,6 +238,8 @@
       renderResults();
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'ip', query: data.status === 'found' ? data.ip : query, status: data.status } })); } catch (_) {}
+      saveHistory({ query, status: data.status, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'IP lookup failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -279,4 +283,48 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-ip-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.json`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded JSON report');
   });
+  $('ipBtnCsv').addEventListener('click', () => {
+    if (!currentData) return;
+    const escCsv = (v) => '"' + String(v||'').replace(/"/g,'""') + '"';
+    const rows = [['Field', 'Value']];
+    buildCells(currentData).forEach(c => rows.push([c.label, c.value.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x27;/g,"'")]));
+    const blob = new Blob([rows.map(r=>r.map(escCsv).join(',')).join('\n')], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-ip-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
+  });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_ip_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.query !== entry.query);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_ip_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { ipHistorySection.style.display = 'none'; return; }
+      ipHistorySection.style.display = 'block';
+      ipHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.query || '')}</div>
+            <div class="history-meta">${esc(item.status || '')}</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Recheck">↻</button>
+        `;
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); input.value = item.query || ''; runLookup(); });
+        row.addEventListener('click', () => { input.value = item.query || ''; runLookup(); });
+        ipHistoryList.appendChild(row);
+      });
+    } catch (_) { ipHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();

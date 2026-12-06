@@ -25,6 +25,8 @@
   const totalCount = $('ipExposureTotalCount');
   const resultsCount = $('ipExposureResultsCount');
   const tableBody = $('ipExposureTableBody');
+  const ipExposureHistorySection = $('ipExposureHistorySection');
+  const ipExposureHistoryList = $('ipExposureHistoryList');
 
   let currentHits = [];
   let currentFilter = 'all';
@@ -194,6 +196,8 @@
       log(`Done: ${currentHits.length} hit(s) in ${data.durationMs}ms`, currentHits.length ? 'hit' : 'ok');
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'ip_exposure', query: ip, status: data.status } })); } catch (_) {}
+      saveHistory({ ip, hits: currentHits.length, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'IP exposure search failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -240,4 +244,39 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-ip-exposure-${currentIp.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
   });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_ipexposure_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.ip !== entry.ip);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_ipexposure_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { ipExposureHistorySection.style.display = 'none'; return; }
+      ipExposureHistorySection.style.display = 'block';
+      ipExposureHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.ip || '')}</div>
+            <div class="history-meta">${Number(item.hits||0)} hits</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Recheck">↻</button>
+        `;
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); input.value = item.ip || ''; runSearch(); });
+        row.addEventListener('click', () => { input.value = item.ip || ''; runSearch(); });
+        ipExposureHistoryList.appendChild(row);
+      });
+    } catch (_) { ipExposureHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();

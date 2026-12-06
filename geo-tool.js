@@ -24,6 +24,8 @@
   const gridBody = $('geoGridBody');
   const stat1 = $('geoStat1');
   const stat2 = $('geoStat2');
+  const geoHistorySection = $('geoHistorySection');
+  const geoHistoryList = $('geoHistoryList');
 
   let currentData = null;
   let currentQuery = '';
@@ -200,6 +202,8 @@
       renderResults();
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'geocode', query: currentQuery, status: data.status } })); } catch (_) {}
+      saveHistory({ query: currentQuery, status: data.status, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'Reverse geocode failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -260,4 +264,40 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-geocode-${currentQuery.replace(/[^a-z0-9.-]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
   });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_geo_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.query !== entry.query);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_geo_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { geoHistorySection.style.display = 'none'; return; }
+      geoHistorySection.style.display = 'block';
+      geoHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        const parts = String(item.query || '').split(',');
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.query || '')}</div>
+            <div class="history-meta">${esc(item.status || '')}</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Recheck">↻</button>
+        `;
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); if (parts.length === 2) { latInput.value = parts[0]; lonInput.value = parts[1]; runGeocode(); } });
+        row.addEventListener('click', () => { if (parts.length === 2) { latInput.value = parts[0]; lonInput.value = parts[1]; runGeocode(); } });
+        geoHistoryList.appendChild(row);
+      });
+    } catch (_) { geoHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();
