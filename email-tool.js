@@ -609,6 +609,12 @@
   $('emailBtnCsv').addEventListener('click', () => {
     const escCsv = (v) => '"' + String(v||'').replace(/"/g,'""') + '"';
     const rows = [['service','status','detail','category'], ...currentResults.map(r=>[r.name,statusLabel(r.status),r.detail||'',r.category||''])];
+    // Share the export: include exposure hits alongside the footprint rows.
+    if (currentExposure && Array.isArray(currentExposure.hits) && currentExposure.hits.length) {
+      rows.push(['section','exposure','','']);
+      rows.push(['origin','email','password','source']);
+      currentExposure.hits.forEach(h => rows.push([h.origin||'', h.email||'', h.password||'', h.source||'']));
+    }
     const blob = new Blob([rows.map(r=>r.map(escCsv).join(',')).join('\n')], {type:'text/csv'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-email-${currentEmail.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
