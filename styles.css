@@ -181,8 +181,6 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
 .tool-index-cat{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);white-space:nowrap}
 .tool-index-go{font-family:'JetBrains Mono',monospace;font-size:var(--fs-md);color:var(--text-faint);white-space:nowrap;transition:color var(--dur) var(--ease-out)}
 .tool-index:hover .tool-index-go{color:var(--text)}
-.tool-index-tags{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/4;margin-top:var(--sp-3)}
-.tool-index-tags span{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-muted);border:1px solid var(--border);padding:3px 9px;border-radius:var(--r-pill)}
 .tool-index.re-enter{animation:revealUp .4s var(--ease-out) both}
 
 .toolkit-loading{display:grid;grid-template-columns:repeat(2,1fr);gap:0;width:100%}
@@ -226,8 +224,6 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
 .tool-page-action.ghost{border-color:var(--border);color:var(--text-faint)}
 .tool-page-desc{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.05rem,2vw,1.3rem);color:var(--text-muted);line-height:1.5;max-width:60ch;margin-bottom:var(--sp-6)}
 .tool-page-meta{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-6);flex-wrap:wrap}
-.tool-page-tags{display:flex;flex-wrap:wrap;gap:8px}
-.tool-page-tags span{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-muted);border:1px solid var(--border-strong);padding:4px 10px;border-radius:var(--r-pill)}
 .tool-page-quick{display:flex;flex-wrap:wrap;gap:var(--sp-5)}
 .quick-item{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);display:inline-flex;align-items:center;gap:6px}
 .quick-item b{color:var(--text-muted);font-weight:400}
@@ -493,7 +489,6 @@ input::placeholder{color:var(--c-text-faint)}
   .footer-left{display:none}
   .tool-index-row{grid-template-columns:auto 1fr auto;gap:var(--sp-4)}
   .tool-index-cat{display:none}
-  .tool-index-tags{grid-column:2/-1}
   .home-stats{gap:8px}
   .home-stat{padding:0 14px}
   .home-stat-sep{display:none}
