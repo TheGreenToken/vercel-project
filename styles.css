@@ -129,9 +129,17 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
    HOME
    ============================================================ */
 .home-hero{position:relative;overflow:hidden;padding:clamp(28px,5vh,60px) 0 clamp(30px,4vh,52px)}
-.hero-bg{position:absolute;inset:0;z-index:0;background-image:url('/images/creation-bg.jpg');background-size:cover;background-position:center;opacity:.8;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 10%,#000 28%,#000 72%,transparent 92%);
-  mask-image:linear-gradient(to bottom,transparent 10%,#000 28%,#000 72%,transparent 92%)}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;
+  /* custom monochrome background: dot grid + soft radial light + scan rings */
+  background-color:transparent;
+  background-image:
+    radial-gradient(circle at 50% 34%, rgba(244,244,243,.06) 0%, rgba(244,244,243,.035) 22%, transparent 40%),
+    repeating-radial-gradient(circle at 50% 46%, transparent 0, transparent 34px, rgba(244,244,243,.05) 35px, transparent 37px),
+    radial-gradient(circle, rgba(244,244,243,.07) 1px, transparent 1.6px);
+  background-size:100% 100%, 100% 100%, 26px 26px;
+  background-position:center, center, center;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 10%,#000 26%,#000 74%,transparent 92%);
+  mask-image:linear-gradient(to bottom,transparent 10%,#000 26%,#000 74%,transparent 92%)}
 .hero-scrim{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(to bottom,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 35%,rgba(0,0,0,.5) 65%,rgba(0,0,0,.78) 100%)}
 .home-hero>*{position:relative;z-index:1}
