@@ -128,7 +128,11 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
 /* ============================================================
    HOME
    ============================================================ */
-.home-hero{padding:clamp(28px,5vh,60px) 0 clamp(30px,4vh,52px)}
+.home-hero{position:relative;overflow:hidden;padding:clamp(28px,5vh,60px) 0 clamp(30px,4vh,52px)}
+.hero-bg{position:absolute;inset:0;z-index:0;background-image:url('/images/creation-bg.jpg');background-size:cover;background-position:center;opacity:.34;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 8%,#000 30%,#000 72%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 8%,#000 30%,#000 72%,transparent 100%)}
+.home-hero>*{position:relative;z-index:1}
 .home-eyebrow{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);letter-spacing:.02em;margin-bottom:var(--sp-7);display:flex;align-items:center;gap:10px}
 .home-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);display:inline-block;animation:pulseDot 2.6s ease-in-out infinite}
 @keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
