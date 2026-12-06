@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const dns    = require("dns").promises;
 const kv     = require("../lib/kv");
 const { kvRateLimit, getCorsHeaders } = require("../lib/middleware");
 const { verifySessionToken, isTokenBlacklisted } = require("../lib/session");
@@ -1974,6 +1975,78 @@ async function runModules(email) {
   return results;
 }
 
+// ---- Email intelligence (dispatched from the same handler via body.action) ----
+const DISPOSABLE = new Set([
+  "mailinator.com","guerrillamail.com","guerrillamail.info","guerrillamail.net",
+  "guerrillamailblock.com","guerrillamail.de","guerrillamail.org","guerrillamail.biz",
+  "10minutemail.com","10minutemail.net","tempmail.com","temp-mail.org","tempmailo.com",
+  "throwawaymail.com","yopmail.com","spam4.me","dispostable.com","getnada.com",
+  "maildrop.cc","mohmal.com","tempmail.plus","mailnesia.com","grr.la","sharklasers.com",
+  "mail7.io","tempr.email","emailondeck.com","mailcatch.com","fakeinbox.com",
+  "trashmail.com","trashmail.de","moakt.com","tempinbox.com","tempmail.email",
+  "1secmail.com","1secmail.org","1secmail.net",
+]);
+const REMAILER = new Set([
+  "mailnesia.com","anonbox.net","onionmail.net","onionmail.onion","remailer.com",
+  "epa.cc","mail.gw","anonmails.de","anonmail.de","seal.pm","protonmailrelay.com",
+]);
+const FREE_PROVIDER = new Set([
+  "gmail.com","googlemail.com","yahoo.com","ymail.com","rocketmail.com","outlook.com",
+  "hotmail.com","live.com","msn.com","icloud.com","me.com","mac.com","protonmail.com",
+  "proton.me","tutanota.com","tuta.io","zoho.com","aol.com","gmx.com","gmx.de","web.de",
+  "qq.com","163.com","126.com","yeah.net","foxmail.com","yandex.com","yandex.ru",
+  "mail.ru","rambler.ru","bk.ru","inbox.com","mail.com","gmx.at","gmx.ch",
+]);
+
+function classifyDomain(domain) {
+  if (DISPOSABLE.has(domain)) return { key: "disposable", label: "Disposable email" };
+  if (REMAILER.has(domain)) return { key: "remailer", label: "Remailer / anonymous" };
+  if (FREE_PROVIDER.has(domain)) return { key: "free_provider", label: "Free webmail" };
+  return { key: "custom", label: "Custom / own domain" };
+}
+
+async function dnsLookup(domain) {
+  const out = { mx: [], spf: null, dmarc: null, a: [] };
+  try {
+    const mx = await dns.resolveMx(domain);
+    out.mx = (mx || []).map(r => ({ exchange: String(r.exchange || "").slice(0, 120), priority: r.priority })).slice(0, 6);
+  } catch (_) {}
+  try {
+    const txt = await dns.resolveTxt(domain);
+    const spf = (txt || []).map(r => (r || []).join(" ")).find(r => /v=spf1/i.test(r));
+    out.spf = spf ? spf.slice(0, 200) : null;
+  } catch (_) {}
+  try {
+    const dtxt = await dns.resolveTxt("_dmarc." + domain);
+    const dmarc = (dtxt || []).map(r => (r || []).join(" ")).find(r => /v=dmarc1/i.test(r));
+    out.dmarc = dmarc ? dmarc.slice(0, 200) : null;
+  } catch (_) {}
+  try {
+    const a = await dns.resolve4(domain);
+    out.a = (a || []).map(String).slice(0, 4);
+  } catch (_) {
+    try { const a6 = await dns.resolve6(domain); out.a = (a6 || []).map(String).slice(0, 4); } catch (_) {}
+  }
+  return out;
+}
+
+async function emailIntel(email, session) {
+  const started = Date.now();
+  const domain = String(email.split("@")[1] || "").toLowerCase();
+  const classification = classifyDomain(domain);
+  const dns = await dnsLookup(domain);
+  const durationMs = Date.now() - started;
+  await appendLookup(session.userId, makeEntry("email_intel", email, classification.key, durationMs)).catch(() => {});
+  return {
+    email,
+    domain,
+    classification: classification.key,
+    classificationLabel: classification.label,
+    dns,
+    durationMs,
+  };
+}
+
 async function handler(req, res) {
   Object.entries(getCorsHeaders(req)).forEach(([k, v]) => res.setHeader(k, v));
   res.setHeader("Cache-Control", "no-store");
@@ -2001,6 +2074,15 @@ async function handler(req, res) {
 
   const email = sanitizeEmail(body.email);
   if (!email) return json(res, 400, { error: "Invalid email address" });
+
+  // Email intelligence sub-action served from this same function (keeps the
+  // number of Serverless Functions within the Hobby plan limit).
+  if (body.action === "intel") {
+    const intelLimited = await kvRateLimit(`rl:emailintel:${session.userId}`, 6, 60);
+    if (intelLimited) return json(res, 429, { error: "Rate limit reached. Wait a moment." });
+    const intel = await emailIntel(email, session);
+    return json(res, 200, intel);
+  }
 
   const limited = await kvRateLimit(`rl:emailcheck:${session.userId}`, 6, 60);
   if (limited) return json(res, 429, { error: "Rate limit reached. Wait a moment." });
