@@ -46,7 +46,7 @@
       const quick = $('toolPageQuick'); if (quick) quick.innerHTML = meta.quick.map(q => '<span class="quick-item"><b>·</b> ' + q + '</span>').join('');
       const actions = $('toolPageActions');
       if (actions) {
-        actions.innerHTML = '<a class="tool-page-action" href="#/github-to-email">Tools</a>'
+        actions.innerHTML = '<a class="tool-page-action" href="#/">Toolkit</a>'
           + '<a class="tool-page-action ghost" href="#/activity">Activity</a>';
       }
       document.title = 'mono. — ' + meta.title;
@@ -66,7 +66,10 @@
       }
     }
     try {
-      // dashboard: no home page; the sidebar handles navigation
+      if (name === 'home' && !(opts && opts.silent)) {
+        const grid = $('homeToolkit');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } catch (_) {}
   }
   tabs.forEach(t => t.addEventListener('click', (ev) => {
@@ -172,6 +175,11 @@
         setTimeout(() => { if (loading) loading.style.display = 'none'; }, 400);
       }
     }
+    // "Browse the toolkit" CTA → home + scroll to the toolkit grid (activateTool handles the scroll)
+    const cta = $('homeCtaBtn');
+    if (cta) {
+      cta.addEventListener('click', (ev) => { ev.preventDefault(); activateTool('home'); });
+    }
     // Example chips → prefill the quick-scan input and focus it
     const chips = $('quickScanChips');
     if (chips) {
@@ -221,7 +229,7 @@
       let saved = null;
       try { saved = localStorage.getItem('mono_tool'); } catch (_) {}
       if (saved && panels[saved]) activateTool(saved, { silent: true });
-      else activateTool('github', { silent: true });
+      else activateTool('home', { silent: true });
     }
   } catch (_) {}
 

@@ -243,26 +243,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .quick-item b{color:var(--text-muted);font-weight:400}
 
 /* ---------- tool nav (underline) ---------- */
-/* ============ DASHBOARD ============ */
-.dashboard{display:grid;grid-template-columns:280px 1fr;gap:clamp(28px,4vw,56px);align-items:start}
-.sidebar{position:sticky;top:var(--wrap-pad-y);display:flex;flex-direction:column;gap:var(--sp-6);padding:var(--sp-6);border:1px solid var(--border);background:var(--surface);border-radius:var(--r-lg);max-height:calc(100vh - 2 * var(--wrap-pad-y));overflow-y:auto;overscroll-behavior:contain}
-.sidebar .brand-mark{margin-bottom:var(--sp-2)}
-.main{min-width:0}
-.side-scan{margin-bottom:var(--sp-2)}
-.side-scan .quick-scan-field{padding:8px 8px 8px 12px}
-.side-scan .quick-scan-btn{padding:0 16px}
-.side-scan .quick-scan-hint{font-size:var(--fs-xs)}
-.side-nav{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--border);padding-top:var(--sp-4)}
-.side-nav .tool-tab{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;padding:11px 12px;background:transparent;border:1px solid transparent;border-radius:var(--r-sm);color:var(--text-faint);cursor:pointer;transition:all var(--dur) var(--ease-out);min-height:var(--touch-min);text-decoration:none;margin-bottom:0;font-size:var(--fs-sm)}
-.side-nav .tool-tab:hover{color:var(--text-muted);background:var(--surface-2)}
-.side-nav .tool-tab.active{color:var(--text);background:var(--surface-2);border-color:var(--border-strong);font-weight:500}
-.side-nav .tool-tab.active::before{content:'';width:4px;height:18px;border-radius:2px;background:var(--ink);flex-shrink:0}
-.side-auth{margin-top:auto;padding-top:var(--sp-4);border-top:1px solid var(--border)}
-.side-auth .auth-user{display:none}
-.side-auth .auth-user.visible{display:flex}
-.side-auth .auth-login-btn{width:100%;justify-content:center}
-.tool-panel{display:none}
-
+.tool-nav{display:flex;gap:0;margin-bottom:var(--sp-7);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tool-nav::-webkit-scrollbar{display:none}
+.tool-tab{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);padding:13px 15px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-faint);cursor:pointer;transition:all .2s var(--ease-out);white-space:nowrap;min-height:var(--touch-min);margin-bottom:-1px;text-decoration:none;display:inline-flex;align-items:center}
+.tool-tab:hover{color:var(--text-muted)}
+.tool-tab.active{color:var(--text);border-bottom-color:var(--ink);font-weight:500}
 .tool-panel{display:none}
 .tool-panel.active{display:block;animation:revealUp .45s var(--ease-out) both}
 
@@ -606,19 +591,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 body{overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
 button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
-/* dashboard collapses to a single column on mobile; sidebar becomes a
-   sticky top bar with a horizontal, snap-scrolling tool nav */
+/* keep the primary nav reachable while scrolling long tool pages */
 @media (max-width:640px){
-  .dashboard{grid-template-columns:1fr;gap:var(--sp-4)}
-  .sidebar{position:sticky;top:0;z-index:20;max-height:none;overflow:visible;gap:var(--sp-3);padding:var(--sp-3)}
-  .sidebar .brand-mark{margin-bottom:0}
-  .side-scan{margin-bottom:0}
-  .side-nav{flex-direction:row;border-top:none;padding-top:0;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-  .side-nav::-webkit-scrollbar{display:none}
-  .side-nav .tool-tab{width:auto;flex-shrink:0;scroll-snap-align:start;border:1px solid var(--border);border-radius:var(--r-pill);padding:8px 14px;font-size:var(--fs-xs)}
-  .side-nav .tool-tab.active{border-color:var(--ink)}
-  .side-nav .tool-tab.active::before{display:none}
-  .side-auth{margin-top:0;padding-top:var(--sp-3)}
+  .tool-nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--c-border);
+    -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .tool-tab{scroll-snap-align:start;flex-shrink:0}
+  .tool-tab.active{border-bottom-color:var(--ink)}
   /* iOS auto-zooms on focus when input font < 16px — pin to 16px */
   input[type="text"]{font-size:16px}
   .btn-scan{border-left:none;border-top:1px solid var(--c-border-strong)}
@@ -635,8 +613,8 @@ button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-act
    scrolling repaints them from cache instead of re-rasterizing every frame */
 .page-bg,body::before,body::after{will-change:transform}
 /* momentum scrolling + no scroll-chaining/bounce on every scroll container */
-.log-block,.table-wrap,.exp-hit-list,.side-nav,.sidebar{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
-.side-nav{overscroll-behavior-x:contain}
+.log-block,.table-wrap,.exp-hit-list,.tool-nav{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.tool-nav{overscroll-behavior-x:contain}
 /* stop the page from scroll-chaining/bouncing into the fixed background */
 body{overscroll-behavior-y:contain}
 /* keep the sticky table header cheap to repaint while scrolling the table */
