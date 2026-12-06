@@ -414,6 +414,7 @@ input::placeholder{color:var(--c-text-faint)}
 
 /* actions */
 .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:var(--sp-6)}
+.email-shared-actions{margin-top:var(--sp-8);padding-top:var(--sp-6);border-top:1px solid var(--c-border)}
 .btn{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);letter-spacing:.04em;padding:13px 14px;border:1px solid var(--c-border-strong);background:var(--c-surface-2);color:var(--c-text-muted);cursor:pointer;text-transform:uppercase;transition:all .25s var(--ease-out);text-align:center;min-height:var(--touch-min);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm)}
 .btn:hover{border-color:var(--c-text);color:var(--c-text);background:var(--c-surface)}
 .btn:active{transform:translateY(0) scale(.97)}
