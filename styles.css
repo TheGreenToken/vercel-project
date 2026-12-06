@@ -160,6 +160,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
 .home-cta{display:flex;gap:12px;margin-top:var(--sp-9);flex-wrap:wrap}
 .home-cta-btn{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);letter-spacing:.04em;text-transform:uppercase;padding:14px 24px;border:1px solid var(--ink);color:var(--bg);background:var(--ink);text-decoration:none;cursor:pointer;transition:all var(--dur) var(--ease-out);min-height:var(--touch-min);display:inline-flex;align-items:center;font-weight:600;border-radius:var(--r-sm)}
+.home-cta-btn[hidden]{display:none}
 .home-cta-btn:hover{background:transparent;color:var(--text)}
 .home-cta-btn.ghost{background:transparent;color:var(--text-muted);border-color:var(--border-strong);font-weight:500}
 .home-cta-btn.ghost:hover{border-color:var(--ink);color:var(--text);background:var(--surface-2)}
