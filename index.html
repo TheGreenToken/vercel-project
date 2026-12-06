@@ -19,32 +19,11 @@
 <div class="page-bg" aria-hidden="true"></div>
 
 <div class="wrap">
-  <div class="auth-bar" id="authBar">
-    <a class="brand-mark" href="#/">mono<span>/osint</span></a>
-    <div class="auth-right">
-      <div class="auth-user" id="authUser">
-        <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
-        <span class="auth-name" id="authName"></span>
-        <button class="auth-logout-btn" id="logoutBtn" type="button">Log out</button>
-      </div>
-      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Log in with Discord</button>
-    </div>
-  </div>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <a class="brand-mark" href="#/github-to-email">mono<span>/osint</span></a>
 
-  <!-- ============ HOME PAGE ============ -->
-  <div class="tool-panel" id="toolHome">
-    <div class="home-hero">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="home-eyebrow"><span class="dot"></span>Open-source intelligence, run defensively</div>
-
-      <div class="home-identity">
-        <span class="word">mono</span>
-        <span class="tag">field console</span>
-      </div>
-      <p class="home-lede">Defensive OSINT. Key-free, export-ready, built for real research.</p>
-
-      <form class="quick-scan" id="quickScanForm" role="search" autocomplete="off">
+      <form class="quick-scan side-scan" id="quickScanForm" role="search" autocomplete="off">
         <div class="quick-scan-field">
           <span class="quick-scan-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
           <input type="text" id="quickScanInput" placeholder="Email, username, IP or domain…" aria-label="Quick scan a target" spellcheck="false">
@@ -59,219 +38,33 @@
         </div>
       </form>
 
-      <div class="home-cta">
-        <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Open the toolkit</a>
-        <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Log in with Discord</button>
-      </div>
+      <nav class="side-nav" id="toolNav">
+        <a class="tool-tab" id="toolTabGithub" data-tool="github" href="#/github-to-email">GitHub</a>
+        <a class="tool-tab" id="toolTabEmail" data-tool="email" href="#/emailbreach">Email</a>
+        <a class="tool-tab" id="toolTabIpExposure" data-tool="ipExposure" href="#/ip-exposure">IP Exposure</a>
+        <a class="tool-tab" id="toolTabIp" data-tool="ip" href="#/ip-lookup">IP Geo</a>
+        <a class="tool-tab" id="toolTabDomain" data-tool="domain" href="#/domain-lookup">Domain</a>
+        <a class="tool-tab" id="toolTabUsername" data-tool="username" href="#/username-search">Username</a>
+        <a class="tool-tab" id="toolTabFile" data-tool="file" href="#/file-metadata">File Forensics</a>
+        <a class="tool-tab" id="toolTabGeo" data-tool="geo" href="#/geo-to-address">Reverse Geocode</a>
+        <a class="tool-tab" id="toolTabHistory" data-tool="history" href="#/activity">History</a>
+      </nav>
 
-    </div>
+      <div class="side-auth">
+        <div class="auth-user" id="authUser">
+          <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+          <span class="auth-name" id="authName"></span>
+          <button class="auth-logout-btn" id="logoutBtn" type="button">Log out</button>
+        </div>
+        <button class="auth-login-btn" id="loginBtn" type="button" hidden>Log in with Discord</button>
+      </div>
+    </aside>
 
-    <div class="home-section reveal" id="homeToolkit">
-      <div class="home-section-head">
-        <div class="home-section-title">The toolkit</div>
-        <div class="home-section-sub">Filter by category to open a tool.</div>
-      </div>
-      <div class="toolkit-filter" id="toolkitFilter" role="tablist" aria-label="Filter tools by category">
-        <button class="filter-tab active" data-cat="all" type="button">All <span class="filter-count">10</span></button>
-        <button class="filter-tab" data-cat="recon" type="button">Recon <span class="filter-count">3</span></button>
-        <button class="filter-tab" data-cat="leaks" type="button">Leaks <span class="filter-count">3</span></button>
-        <button class="filter-tab" data-cat="location" type="button">Location <span class="filter-count">2</span></button>
-        <button class="filter-tab" data-cat="files" type="button">Files <span class="filter-count">1</span></button>
-        <button class="filter-tab" data-cat="history" type="button">History <span class="filter-count">1</span></button>
-      </div>
-      <div class="tool-grid" id="toolGrid">
-        <div class="toolkit-loading" id="toolkitLoading" aria-hidden="true">
-          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
-          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
-        </div>
-        <a class="tool-index" data-cat="recon" href="#/github-to-email">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6"/><path d="M16 6l5 6-5 6"/><path d="M13.5 4l-3 16"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">GitHub Scan</div>
-              <div class="tool-index-desc">Scan GitHub profiles for emails.</div>
-            </div>
-            <div class="tool-index-cat">recon</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="leaks" href="#/emailbreach">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.2l8 5.5L20 7.2"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Breach Check</div>
-              <div class="tool-index-desc">Check an email across breaches.</div>
-            </div>
-            <div class="tool-index-cat">leaks</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="leaks" href="#/ip-exposure">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.8c0 4.4-3 7-7 8.5-4-1.5-7-4.1-7-8.5V5.8L12 3z"/><rect x="9.8" y="11" width="4.4" height="3.3" rx="0.8"/><path d="M11 11v-1.5a1 1 0 0 1 2 0V11"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">IP Exposure</div>
-              <div class="tool-index-desc">Find leaked creds for an IP.</div>
-            </div>
-            <div class="tool-index-cat">leaks</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="location" href="#/ip-lookup">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">IP Geolocation</div>
-              <div class="tool-index-desc">Geolocate and investigate any host.</div>
-            </div>
-            <div class="tool-index-cat">location</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="location" href="#/geo-to-address">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Reverse Geocode</div>
-              <div class="tool-index-desc">Latitude and longitude to address.</div>
-            </div>
-            <div class="tool-index-cat">location</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="recon" href="#/domain-lookup">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><circle cx="7" cy="7.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="7" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Domain Intel</div>
-              <div class="tool-index-desc">Registration, DNS, certificates.</div>
-            </div>
-            <div class="tool-index-cat">recon</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="recon" href="#/username-search">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Handle Search</div>
-              <div class="tool-index-desc">A username's footprint across the web.</div>
-            </div>
-            <div class="tool-index-cat">recon</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="files" href="#/file-metadata">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M8.5 13h7M8.5 16h7"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">File Forensics</div>
-              <div class="tool-index-desc">Hashes, EXIF, forensics on a file.</div>
-            </div>
-            <div class="tool-index-cat">files</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="history" href="#/activity">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h1.6M4 12h1.6M4 18h1.6"/><path d="M8.6 6h11M8.6 12h11M8.6 18h11"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Lookup History</div>
-              <div class="tool-index-desc">All your lookups, in one place.</div>
-            </div>
-            <div class="tool-index-cat">history</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <div class="state state--empty toolkit-empty" id="toolkitEmpty" style="display:none">
-          <div class="state-icon">∅</div>
-          <div class="state-title">No tools in this category</div>
-          <div class="state-desc">Try a different filter to see what's in the toolkit.</div>
-          <div class="state-actions"><button class="btn btn--ghost btn--sm" id="toolkitResetFilter" type="button">Show all</button></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="home-section reveal">
-      <div class="home-section-head">
-        <div class="home-section-title">Built for clean research</div>
-        <div class="home-section-sub">Fast, clean, export-ready.</div>
-      </div>
-      <div class="feature-list">
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8"/><path d="M16 12v3"/><path d="M19 12v3"/></svg></div>
-          <div>
-            <div class="feature-title">One box, every target</div>
-            <div class="feature-desc">A single quick scan auto-detects email, username, IP or domain and jumps straight to the right tool.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L10.5 6.5"/><path d="M14 10a3.5 3.5 0 0 0-5 0L6.5 12.5a3.5 3.5 0 0 0 5 5L13 15"/></svg></div>
-          <div>
-            <div class="feature-title">Shareable workspaces</div>
-            <div class="feature-desc">Each tool has its own path. Deep-link any scan.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8 10.5l4 4 4-4"/><path d="M4.5 19.5h15"/></svg></div>
-          <div>
-            <div class="feature-title">Export-ready results</div>
-            <div class="feature-desc">JSON, CSV, one-click copy — results in seconds.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-6 3 12 2-6H21"/></svg></div>
-          <div>
-            <div class="feature-title">Live activity log</div>
-            <div class="feature-desc">Every lookup logged on your own infra, per user.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></div>
-          <div>
-            <div class="feature-title">Real, current data</div>
-            <div class="feature-desc">Live breaches, WHOIS, DNS and geolocation.</div>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/></svg></div>
-          <div>
-            <div class="feature-title">Always improving</div>
-            <div class="feature-desc">Modules kept current — the toolkit keeps growing.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="home-section reveal">
-      <div class="home-section-head">
-        <div class="home-section-title">The workflow</div>
-        <div class="home-section-sub">Target to export in three steps.</div>
-      </div>
-      <div class="workflow-grid">
-        <div class="workflow-step">
-          <div class="workflow-no">01</div>
-          <div class="workflow-title">Choose a tool</div>
-          <div class="workflow-desc">Open the workspace for your target.</div>
-        </div>
-        <div class="workflow-step">
-          <div class="workflow-no">02</div>
-          <div class="workflow-title">Run the scan</div>
-          <div class="workflow-desc">Drop in the target, watch live progress.</div>
-        </div>
-        <div class="workflow-step">
-          <div class="workflow-no">03</div>
-          <div class="workflow-title">Export the result</div>
-          <div class="workflow-desc">Copy, JSON or CSV. Every run is logged.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+    <main class="main">
   <!-- ============ TOOL PAGE HEADER ============ -->
   <div class="tool-page-head" id="toolPageHead">
     <div class="tool-page-head-inner">
-      <div class="tool-breadcrumb"><a href="#/">Home</a><span class="bc-sep">/</span><span id="toolBreadcrumbName">Tool</span></div>
+      <div class="tool-breadcrumb"><a href="#/github-to-email">mono</a><span class="bc-sep">/</span><span id="toolBreadcrumbName">Tool</span></div>
       <div class="tool-page-head-row">
         <div class="tool-page-identity">
           <div class="tool-page-icon" id="toolPageIcon">·</div>
@@ -288,21 +81,7 @@
       </div>
     </div>
   </div>
-
-  <div class="tool-nav" id="toolNav">
-    <a class="tool-tab" id="toolTabHome" data-tool="home" href="#/">Home</a>
-    <a class="tool-tab" id="toolTabGithub" data-tool="github" href="#/github-to-email">GitHub</a>
-    <a class="tool-tab" id="toolTabEmail" data-tool="email" href="#/emailbreach">Email</a>
-    <a class="tool-tab" id="toolTabIpExposure" data-tool="ipExposure" href="#/ip-exposure">IP Exposure</a>
-    <a class="tool-tab" id="toolTabIp" data-tool="ip" href="#/ip-lookup">IP Geo</a>
-    <a class="tool-tab" id="toolTabDomain" data-tool="domain" href="#/domain-lookup">Domain</a>
-    <a class="tool-tab" id="toolTabUsername" data-tool="username" href="#/username-search">Username</a>
-    <a class="tool-tab" id="toolTabFile" data-tool="file" href="#/file-metadata">File Forensics</a>
-    <a class="tool-tab" id="toolTabGeo" data-tool="geo" href="#/geo-to-address">Reverse Geocode</a>
-    <a class="tool-tab" id="toolTabHistory" data-tool="history" href="#/activity">History</a>
-  </div>
-
-  <div class="tool-panel active" id="toolGithub">
+<div class="tool-panel active" id="toolGithub">
   <div class="panel input-section">
     <div class="divider"><div class="divider-label">Target Acquisition</div></div>
     <div class="input-row-top">
@@ -1028,6 +807,8 @@
     </div>
   </div>
 
+    </main>
+  </div>
 </div>
 
 <script src="/ui.js" defer></script>
