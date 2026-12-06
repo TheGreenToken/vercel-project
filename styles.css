@@ -171,7 +171,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
 .tool-grid{border-top:1px solid var(--border)}
 .tool-index{display:block;text-decoration:none;color:inherit;border-bottom:1px solid var(--border);transition:background var(--dur) var(--ease-out);border-radius:0}
 .tool-index:last-of-type{border-bottom:none}
-.tool-index:hover{background:var(--surface-2)}
+.tool-index:hover{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
 .tool-index-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:var(--sp-5);align-items:center;padding:var(--sp-5) var(--sp-3);max-width:100%}
 .tool-index-icon{font-family:'Newsreader',serif;font-size:1.4rem;color:var(--text);width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0;line-height:1}
 .tool-index-icon svg{width:25px;height:25px;display:block}
@@ -461,6 +461,43 @@ input::placeholder{color:var(--c-text-faint)}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line-2)}
 ::-webkit-scrollbar-thumb:hover{background:var(--line-strong)}
+
+/* ---------- micro-details ---------- */
+/* tabular figures so numbers line up in columns */
+.home-stat-num,.stat-num,.row-count,.results-count,.progress-pct,.filter-count{font-variant-numeric:tabular-nums}
+
+/* nav tabs: soft hover surface + active pill + dot indicator */
+.tool-tab{transition:color .2s var(--ease-out),background .2s var(--ease-out),border-color .2s var(--ease-out)}
+.tool-tab:hover{color:var(--text-muted);background:var(--c-surface)}
+.tool-tab.active{background:var(--c-surface)}
+.tool-tab.active::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--ink);margin-right:8px;flex-shrink:0}
+
+/* tool row: lift icon + nudge arrow on hover */
+.tool-index-icon{transition:transform .25s var(--ease-out),border-color .25s var(--ease-out),background .25s var(--ease-out)}
+.tool-index-go{transition:color .25s var(--ease-out),transform .25s var(--ease-out)}
+@media (hover:hover){
+  .tool-index:hover .tool-index-icon{transform:scale(1.06);border-color:var(--ink)}
+  .tool-index:hover .tool-index-go{transform:translateX(3px)}
+}
+
+/* tool-page icon: subtle lift */
+.tool-page-icon{transition:transform .25s var(--ease-out),border-color .25s var(--ease-out)}
+@media (hover:hover){
+  .tool-page-head:hover .tool-page-icon{transform:scale(1.04);border-color:var(--ink)}
+}
+
+/* press feedback on every interactive control */
+.btn:active,.btn-scan:active,.filter-btn:active,.filter-tab:active,.depth-btn:active,.tool-tab:active,.load-more-btn:active,.history-rescan:active{transform:scale(.97)}
+
+/* input placeholder + firefox focus reset */
+input[type="text"]::placeholder{color:var(--c-text-faint);opacity:.7}
+button::-moz-focus-inner,a::-moz-focus-inner{border:0;padding:0}
+
+/* anchor scroll offset so hash jumps don't hide under the header */
+.home-section,.tool-page-head{scroll-margin-top:90px}
+
+/* refined focus ring on pill-style controls */
+.filter-tab:focus-visible,.filter-btn:focus-visible,.btn:focus-visible,.tool-tab:focus-visible,.depth-btn:focus-visible,.history-rescan:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
