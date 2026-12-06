@@ -615,3 +615,15 @@ button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-act
   .kv-cell,.ip-cell,.phase-chip{min-height:var(--touch-min)}
   .wrap{padding-bottom:calc(var(--wrap-pad-y) + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- smooth scrolling ---------- */
+/* promote full-screen fixed layers to their own composited layers so
+   scrolling repaints them from cache instead of re-rasterizing every frame */
+.page-bg,body::before,body::after{will-change:transform}
+/* momentum scrolling + no scroll-chaining/bounce on every scroll container */
+.log-block,.table-wrap,.exp-hit-list,.tool-nav{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.tool-nav{overscroll-behavior-x:contain}
+/* stop the page from scroll-chaining/bouncing into the fixed background */
+body{overscroll-behavior-y:contain}
+/* keep the sticky table header cheap to repaint while scrolling the table */
+.table-head{will-change:transform}
