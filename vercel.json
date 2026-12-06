@@ -47,7 +47,6 @@
   "redirects": [
     { "source": "/github-to-email", "destination": "/#/github-to-email", "permanent": false },
     { "source": "/emailbreach", "destination": "/#/emailbreach", "permanent": false },
-    { "source": "/exposure-check", "destination": "/#/exposure-check", "permanent": false },
     { "source": "/ip-exposure", "destination": "/#/ip-exposure", "permanent": false },
     { "source": "/ip-lookup", "destination": "/#/ip-lookup", "permanent": false },
     { "source": "/domain-lookup", "destination": "/#/domain-lookup", "permanent": false },

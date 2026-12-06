@@ -1,7 +1,7 @@
 "use strict";
 
 // Lookup activity history. Returns the authenticated user's recent lookups
-// across all tools (github, email, exposure, ip, domain, username), recorded
+// across all tools (github, email, ip, domain, username), recorded
 // server-side by each tool endpoint. Session-gated, read/clear only.
 
 const kv = require("../lib/kv");

@@ -18,7 +18,7 @@
 <body>
 <footer class="footer">
   <div class="footer-left">mono, an OSINT toolkit</div>
-  <div class="footer-right"><a href="#/emailbreach">Email</a> <a href="#/exposure-check">Exposure</a> <a href="#/ip-lookup">IP</a> <a href="#/domain-lookup">Domain</a> <a href="#/username-search">Username</a> <a href="#/file-metadata">File</a> <a href="#/geo-to-address">Geo</a><span>v2.0</span></div>
+  <div class="footer-right"><a href="#/emailbreach">Email</a> <a href="#/ip-lookup">IP</a> <a href="#/domain-lookup">Domain</a> <a href="#/username-search">Username</a> <a href="#/file-metadata">File</a> <a href="#/geo-to-address">Geo</a><span>v2.0</span></div>
 </footer>
 
 <div class="wrap">
@@ -107,17 +107,6 @@
             <div class="tool-index-body">
               <div class="tool-index-title">Breach Check</div>
               <div class="tool-index-desc">Check an email across breaches.</div>
-            </div>
-            <div class="tool-index-cat">leaks</div>
-            <div class="tool-index-go">open</div>
-          </div>
-        </a>
-        <a class="tool-index" data-cat="leaks" href="#/exposure-check">
-          <div class="tool-index-row">
-            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.8c0 4.4-3 7-7 8.5-4-1.5-7-4.1-7-8.5V5.8L12 3z"/><path d="M12 9.3v4"/><path d="M12 16.4v.3"/></svg></div>
-            <div class="tool-index-body">
-              <div class="tool-index-title">Email Exposure</div>
-              <div class="tool-index-desc">Find leaked creds for an email.</div>
             </div>
             <div class="tool-index-cat">leaks</div>
             <div class="tool-index-go">open</div>
@@ -310,7 +299,6 @@
     <a class="tool-tab" id="toolTabHome" data-tool="home" href="#/">Home</a>
     <a class="tool-tab" id="toolTabGithub" data-tool="github" href="#/github-to-email">GitHub</a>
     <a class="tool-tab" id="toolTabEmail" data-tool="email" href="#/emailbreach">Email</a>
-    <a class="tool-tab" id="toolTabExposure" data-tool="exposure" href="#/exposure-check">Exposure</a>
     <a class="tool-tab" id="toolTabIpExposure" data-tool="ipExposure" href="#/ip-exposure">IP Exposure</a>
     <a class="tool-tab" id="toolTabIp" data-tool="ip" href="#/ip-lookup">IP Geo</a>
     <a class="tool-tab" id="toolTabDomain" data-tool="domain" href="#/domain-lookup">Domain</a>
@@ -534,96 +522,6 @@
     <div class="history-section" id="emailHistorySection" style="display:none;">
       <div class="divider" style="margin-bottom:16px;"><div class="divider-label">Email Check History</div></div>
       <div class="history-list" id="emailHistoryList"></div>
-    </div>
-  </div>
-
-  <div class="tool-panel" id="toolExposure">
-    <div class="panel input-section">
-      <div class="divider"><div class="divider-label">Exposure Search</div></div>
-      <div class="input-row-top">
-        <div class="field-label">Email Address</div>
-        <div class="depth-bar">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Stealer-log exposure lookup</span>
-        </div>
-      </div>
-      <div class="input-row">
-        <div class="input-at">@</div>
-        <input type="text" id="exposureInput" placeholder="target@example.com"
-               autocomplete="off" spellcheck="false" autocapitalize="none"
-               maxlength="254" />
-        <button class="btn-scan" id="exposureScanBtn" type="button"><span>Search</span></button>
-      </div>
-      <div class="hint">// checks publicly indexed stealer-log hits</div>
-
-      <div class="progress-block" id="exposureProgressBlock">
-        <div class="progress-head">
-          <div class="progress-status" id="exposureStatusText">Initializing...</div>
-          <div class="progress-pct" id="exposurePctText">0%</div>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" id="exposureProgressFill"></div></div>
-        <div class="progress-sub"><div class="progress-sub-fill" id="exposureSubFill"></div></div>
-        <div class="log-block" id="exposureLogBlock" aria-live="polite"></div>
-      </div>
-
-      <div class="error-block" id="exposureErrorBlock" role="alert">
-        <strong>// Error</strong>
-        <span id="exposureErrorMsg"></span>
-        <div id="exposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
-      </div>
-    </div>
-
-    <div class="results-block" id="exposureResultsBlock">
-      <div class="profile-strip">
-        <div class="avatar-wrap">
-          <div class="profile-avatar" id="exposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
-        </div>
-        <div class="profile-info">
-          <div class="profile-handle"><span class="at"></span><span id="exposureTarget"></span></div>
-          <div class="profile-meta" id="exposureMeta"></div>
-        </div>
-        <div class="profile-stats">
-          <div class="stat-item">
-            <div class="stat-num red" id="exposureFoundCount">&#8212;</div>
-            <div class="stat-label">Hits</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num" id="exposureTotalCount">&#8212;</div>
-            <div class="stat-label">In Index</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Log Hits</div></div>
-      <div class="results-head">
-        <div class="results-title">Exposure Report</div>
-        <div class="results-count" id="exposureResultsCount"></div>
-      </div>
-      <div class="filter-bar">
-        <button class="filter-btn active" id="exposureFilterAll" type="button">All</button>
-        <button class="filter-btn" id="exposureFilterOrigin" type="button">Origin</button>
-        <button class="filter-btn" id="exposureFilterSource" type="button">Source</button>
-      </div>
-      <div class="table-wrap">
-        <div class="table-head exp-table-head" style="grid-template-columns:minmax(140px,1.4fr) minmax(110px,1fr) minmax(110px,1fr) minmax(130px,1fr) 110px;min-width:640px;">
-          <div>Origin</div><div>Login</div><div>Password</div><div>Posted</div><div>Source</div>
-        </div>
-        <div id="exposureTableBody"></div>
-      </div>
-      <div class="actions" style="justify-content:center;margin:14px 0;">
-        <button class="btn load-more-btn" id="exposureBtnMore" type="button" style="display:none;">Load more</button>
-      </div>
-      <div class="actions">
-        <button class="btn red-btn" id="exposureBtnCopy" type="button">&#x2398; <span id="exposureLblCopy">Copy Hits</span></button>
-        <button class="btn" id="exposureBtnTxt" type="button">&#x2913; <span id="exposureLblTxt">Download TXT</span></button>
-        <button class="btn" id="exposureBtnJson" type="button">&#x2913; <span id="exposureLblJson">Export JSON</span></button>
-        <button class="btn" id="exposureBtnCsv" type="button">&#x2913; <span id="exposureLblCsv">Export CSV</span></button>
-        <button class="btn" id="exposureBtnNew" type="button">&#x21BA; New Search</button>
-      </div>
-    </div>
-
-    <div class="history-section" id="exposureHistorySection" style="display:none;">
-      <div class="divider" style="margin-bottom:16px;"><div class="divider-label">Exposure Search History</div></div>
-      <div class="history-list" id="exposureHistoryList"></div>
     </div>
   </div>
 
@@ -1125,7 +1023,7 @@
 <script src="/ui.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/email-tool.js" defer></script>
-<script src="/exposure-tool.js" defer></script>
+
 <script src="/ip-exposure-tool.js" defer></script>
 <script src="/ip-tool.js" defer></script>
 <script src="/domain-tool.js" defer></script>
