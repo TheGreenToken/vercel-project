@@ -77,7 +77,7 @@
 
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg);
+  background:var(--bg) url('/images/creation-bg.jpg') center/cover no-repeat fixed;
   color:var(--text);
   font-family:'JetBrains Mono',ui-monospace,monospace;
   font-size:var(--fs-base);
@@ -95,6 +95,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     radial-gradient(ellipse 40% 30% at 88% 6%,rgba(255,255,255,.025),transparent 55%),
     radial-gradient(ellipse 50% 40% at 8% 100%,rgba(255,255,255,.02),transparent 55%);
   opacity:.9}
+/* dark scrim over the full-page background for readability */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.66),rgba(0,0,0,.52) 40%,rgba(0,0,0,.55));}
 ::selection{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--r-xs)}
 
@@ -129,20 +132,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
    HOME
    ============================================================ */
 .home-hero{position:relative;overflow:hidden;padding:clamp(28px,5vh,60px) 0 clamp(30px,4vh,52px)}
-.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;
-  /* custom monochrome background: dot grid + soft radial light + scan rings */
-  background-color:transparent;
-  background-image:
-    radial-gradient(circle at 50% 34%, rgba(244,244,243,.16) 0%, rgba(244,244,243,.09) 24%, transparent 44%),
-    repeating-radial-gradient(circle at 50% 46%, transparent 0, transparent 30px, rgba(244,244,243,.2) 31px, transparent 33px),
-    radial-gradient(circle, rgba(244,244,243,.28) 1.2px, transparent 1.8px);
-  background-size:100% 100%, 100% 100%, 24px 24px;
-  background-position:center, center, center;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 8%,#000 24%,#000 76%,transparent 94%);
-  mask-image:linear-gradient(to bottom,transparent 8%,#000 24%,#000 76%,transparent 94%)}
-.hero-scrim{position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 35%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.62) 100%)}
-.home-hero>*:not(.hero-bg):not(.hero-scrim){position:relative;z-index:1}
+.home-hero>*{position:relative;z-index:1}
 .home-eyebrow{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);letter-spacing:.02em;margin-bottom:var(--sp-7);display:flex;align-items:center;gap:10px}
 .home-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);display:inline-block;animation:pulseDot 2.6s ease-in-out infinite}
 @keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
