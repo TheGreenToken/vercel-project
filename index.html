@@ -435,7 +435,7 @@
       <div class="input-row-top">
         <div class="field-label">Email Address</div>
         <div class="depth-bar">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Account presence check</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-faint);letter-spacing:.08em;text-transform:uppercase;">Full scan · presence + intel + exposure</span>
         </div>
       </div>
       <div class="input-row">
@@ -507,6 +507,27 @@
         <button class="btn" id="emailBtnJson" type="button">&#x2913; <span id="emailLblJson">Export JSON</span></button>
         <button class="btn" id="emailBtnCsv" type="button">&#x2913; <span id="emailLblCsv">Export CSV</span></button>
         <button class="btn" id="emailBtnNew" type="button">&#x21BA; New Check</button>
+      </div>
+    </div>
+
+    <div class="results-block" id="emailIntelBlock" style="display:none;">
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Email Intelligence</div></div>
+      <div class="results-head">
+        <div class="results-title">Domain &amp; Mail Profile</div>
+        <div class="results-count" id="emailIntelMeta"></div>
+      </div>
+      <div class="kv-grid" id="emailIntelGrid"></div>
+    </div>
+
+    <div class="results-block" id="emailExposureBlock" style="display:none;">
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Exposure &amp; Leaks</div></div>
+      <div class="results-head">
+        <div class="results-title">Stealer-Log Exposure</div>
+        <div class="results-count" id="emailExposureMeta"></div>
+      </div>
+      <div id="emailExposureBody"></div>
+      <div class="actions">
+        <button class="btn" id="emailBtnExposure" type="button">&#x21BB; Re-run Exposure</button>
       </div>
     </div>
 
