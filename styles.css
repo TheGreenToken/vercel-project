@@ -142,7 +142,7 @@ footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;al
   mask-image:linear-gradient(to bottom,transparent 8%,#000 24%,#000 76%,transparent 94%)}
 .hero-scrim{position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(to bottom,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 35%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.62) 100%)}
-.home-hero>*{position:relative;z-index:1}
+.home-hero>*:not(.hero-bg):not(.hero-scrim){position:relative;z-index:1}
 .home-eyebrow{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);letter-spacing:.02em;margin-bottom:var(--sp-7);display:flex;align-items:center;gap:10px}
 .home-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);display:inline-block;animation:pulseDot 2.6s ease-in-out infinite}
 @keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
