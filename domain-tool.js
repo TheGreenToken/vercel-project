@@ -23,6 +23,8 @@
   const gridBody = $('domainGridBody');
   const stat1 = $('domainStat1');
   const stat2 = $('domainStat2');
+  const domainHistorySection = $('domainHistorySection');
+  const domainHistoryList = $('domainHistoryList');
 
   let currentData = null;
   let currentQuery = '';
@@ -157,6 +159,8 @@
       renderResults();
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'domain', query: data.domain, status: data.status } })); } catch (_) {}
+      saveHistory({ domain, status: data.status, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'Domain lookup failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -199,4 +203,48 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-domain-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.json`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded JSON report');
   });
+  $('domainBtnCsv').addEventListener('click', () => {
+    if (!currentData) return;
+    const escCsv = (v) => '"' + String(v||'').replace(/"/g,'""') + '"';
+    const rows = [['Field', 'Value']];
+    buildCells(currentData).forEach(c => rows.push([c.label, c.value.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x27;/g,"'")]));
+    const blob = new Blob([rows.map(r=>r.map(escCsv).join(',')).join('\n')], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-domain-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
+  });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_domain_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.domain !== entry.domain);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_domain_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { domainHistorySection.style.display = 'none'; return; }
+      domainHistorySection.style.display = 'block';
+      domainHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.domain || '')}</div>
+            <div class="history-meta">${esc(item.status || '')}</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Recheck">↻</button>
+        `;
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); input.value = item.domain || ''; runLookup(); });
+        row.addEventListener('click', () => { input.value = item.domain || ''; runLookup(); });
+        domainHistoryList.appendChild(row);
+      });
+    } catch (_) { domainHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();

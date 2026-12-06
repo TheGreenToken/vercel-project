@@ -23,6 +23,8 @@
   const gridBody = $('usernameGridBody');
   const stat1 = $('usernameStat1');
   const stat2 = $('usernameStat2');
+  const usernameHistorySection = $('usernameHistorySection');
+  const usernameHistoryList = $('usernameHistoryList');
 
   let currentData = null;
   let currentQuery = '';
@@ -144,6 +146,8 @@
       renderResults();
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'username', query: data.username, status: data.status } })); } catch (_) {}
+      saveHistory({ username, found: found.length, total: data.total, ts: Date.now() });
+      loadHistory();
     } catch (e) {
       showError(e.message || 'Username lookup failed', 'Check your connection and try again.');
       setProgress(100, 'Failed');
@@ -186,4 +190,48 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-username-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.json`; a.click(); URL.revokeObjectURL(a.href);
     if (window.monoUI) window.monoUI.toast('Downloaded JSON report');
   });
+  $('usernameBtnCsv').addEventListener('click', () => {
+    if (!currentData) return;
+    const escCsv = (v) => '"' + String(v||'').replace(/"/g,'""') + '"';
+    const rows = [['Platform', 'Status', 'Domain']];
+    (currentData.results || []).forEach(r => rows.push([r.name, r.status, r.domain || '']));
+    const blob = new Blob([rows.map(r=>r.map(escCsv).join(',')).join('\n')], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mono-username-${currentQuery.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    if (window.monoUI) window.monoUI.toast('Downloaded CSV report');
+  });
+
+  function saveHistory(entry) {
+    try {
+      const key = 'mono_username_history';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const filtered = list.filter(x => x.username !== entry.username);
+      filtered.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem('mono_username_history') || '[]');
+      if (!Array.isArray(list) || !list.length) { usernameHistorySection.style.display = 'none'; return; }
+      usernameHistorySection.style.display = 'block';
+      usernameHistoryList.innerHTML = '';
+      list.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        const when = item.ts ? new Date(item.ts).toLocaleString() : '';
+        row.innerHTML = `
+          <div class="history-info">
+            <div class="history-login">${esc(item.username || '')}</div>
+            <div class="history-meta">${Number(item.found||0)} found · ${Number(item.total||0)} platforms</div>
+          </div>
+          <div class="history-time">${esc(when)}</div>
+          <button class="history-rescan" type="button" title="Recheck">↻</button>
+        `;
+        row.querySelector('.history-rescan').addEventListener('click', (e) => { e.stopPropagation(); input.value = item.username || ''; runLookup(); });
+        row.addEventListener('click', () => { input.value = item.username || ''; runLookup(); });
+        usernameHistoryList.appendChild(row);
+      });
+    } catch (_) { usernameHistorySection.style.display = 'none'; }
+  }
+  loadHistory();
 })();
