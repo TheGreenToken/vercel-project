@@ -246,6 +246,7 @@
 
   scanBtn.addEventListener('click', runLookup);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runLookup(); } });
+  window.addEventListener('mono:quick-scan', (e) => { const d = e.detail || {}; if (d.input === 'ipInput' && d.value) { input.value = d.value; runLookup(); } });
 
   $('ipBtnNew').addEventListener('click', () => {
     resultsBlock.classList.remove('show');

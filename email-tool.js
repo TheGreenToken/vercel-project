@@ -82,6 +82,35 @@
     activateTool(name && panels[name] ? name : 'github', { silent: true });
   });
 
+  // ---- Unified quick scan: auto-detect target type, route, prefill + run ----
+  const QUICK_TYPES = {
+    email:    { tool: 'email',    input: 'emailInput' },
+    ip:       { tool: 'ip',       input: 'ipInput' },
+    domain:   { tool: 'domain',   input: 'domainInput' },
+    username: { tool: 'username', input: 'usernameInput' },
+  };
+  const QUICK_TLDS = /\.(com|org|net|io|dev|app|co|ai|info|biz|xyz|me|cc|tv|gov|edu|mil|uk|de|fr|eu|au|ca|in|jp|br|ru|cn|us|ch|at|nl|se|no|es|it|pl|be|dk|fi|nz|za|sg|hk|kr|tw|pt|gr|cz|hu|ro|sk|si|hr|bg|rs|ua|il|mx|tr|ar|cl)$/i;
+  function detectQuickType(v) {
+    v = (v || '').trim();
+    if (!v) return null;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(v)) return 'ip';
+    if (/::/.test(v) || /^[0-9a-fA-F]{1,4}(:[0-9a-fA-F]{1,4}){2,}$/.test(v)) return 'ip';
+    if (v.includes('.') && QUICK_TLDS.test(v) && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(v)) return 'domain';
+    if (!/\s/.test(v)) return 'username';
+    return null;
+  }
+  function runQuickScan(value) {
+    const type = detectQuickType(value);
+    if (!type) { if (window.monoUI) window.monoUI.toast('Enter an email, username, IP or domain'); return; }
+    const cfg = QUICK_TYPES[type];
+    const clean = (value || '').trim();
+    try { window.monoPendingScan = { type: type, value: clean }; } catch (_) {}
+    activateTool(cfg.tool);
+    try { window.dispatchEvent(new CustomEvent('mono:quick-scan', { detail: { type: type, value: clean, input: cfg.input } })); } catch (_) {}
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+  }
+
   // ---- Toolkit category filter (home page) — with loading/empty/reset states ----
   function applyToolkitFilter(cat) {
     const grid = $('toolGrid');
@@ -151,6 +180,15 @@
     const cta = $('homeCtaBtn');
     if (cta) {
       cta.addEventListener('click', (ev) => { ev.preventDefault(); activateTool('home'); });
+    }
+    // Unified quick scan → auto-detect, route, prefill + run
+    const qsForm = $('quickScanForm');
+    if (qsForm) {
+      qsForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const qv = ($('quickScanInput') && $('quickScanInput').value) || '';
+        runQuickScan(qv);
+      });
     }
   } catch (_) {}
   try {
@@ -378,6 +416,7 @@
 
   scanBtn.addEventListener('click', runCheck);
   emailInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runCheck(); } });
+  window.addEventListener('mono:quick-scan', (e) => { const d = e.detail || {}; if (d.input === 'emailInput' && d.value) { emailInput.value = d.value; runCheck(); } });
 
   $('emailBtnNew').addEventListener('click', () => {
     resultsBlock.classList.remove('show');
