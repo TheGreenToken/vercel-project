@@ -231,9 +231,17 @@
   const emailIntelBlock = $('emailIntelBlock');
   const emailIntelGrid = $('emailIntelGrid');
   const emailIntelMeta = $('emailIntelMeta');
+  const emailIntelPosture = $('emailIntelPosture');
   const emailExposureBlock = $('emailExposureBlock');
   const emailExposureMeta = $('emailExposureMeta');
   const emailExposureBody = $('emailExposureBody');
+  const emailSummaryBlock = $('emailSummaryBlock');
+  const emailPhasePresenceVal = $('emailPhasePresenceVal');
+  const emailPhaseIntelVal = $('emailPhaseIntelVal');
+  const emailPhaseExposureVal = $('emailPhaseExposureVal');
+  const emailPhasePresenceDot = document.querySelector('#emailSummaryBlock .phase-chip:nth-child(1) .phase-dot');
+  const emailPhaseIntelDot = document.querySelector('#emailSummaryBlock .phase-chip:nth-child(2) .phase-dot');
+  const emailPhaseExposureDot = document.querySelector('#emailSummaryBlock .phase-chip:nth-child(3) .phase-dot');
 
   let currentResults = [];
   let currentFilter = 'all';
@@ -260,6 +268,12 @@
     logBlock.appendChild(d);
     logBlock.scrollTop = logBlock.scrollHeight;
   }
+
+  function setPhase(el, dot, val, state) {
+    if (el) el.textContent = val;
+    if (dot) dot.setAttribute('data-state', state || 'ok');
+  }
+  function showSummary() { if (emailSummaryBlock) emailSummaryBlock.style.display = 'grid'; }
 
   function validateEmail(v) {
     const e = String(v || '').trim().toLowerCase();
@@ -326,12 +340,25 @@
       kvCell('Email', data.email || currentEmail),
       kvCell('Domain', data.domain || '—'),
       kvCell('Classification', classification),
+      kvCell('Provider Type', classification),
       kvCell('MX Records', dns.mx && dns.mx.length ? `${dns.mx.length} host(s)` : 'none'),
       kvCell('MX Hosts', mx, 'muted mono'),
       kvCell('SPF', dns.spf || 'none', 'muted mono'),
       kvCell('DMARC', dns.dmarc || 'none', 'muted mono'),
-      kvCell('A Records', (dns.a && dns.a.length) ? dns.a.join(', ') : 'none', 'muted mono'),
+      kvCell('A / AAAA', (dns.a && dns.a.length) ? dns.a.join(', ') : 'none', 'muted mono'),
     ].join('');
+    // Security posture indicators.
+    const posture = [
+      { label: 'MX', ok: dns.mx && dns.mx.length > 0 },
+      { label: 'SPF', ok: !!dns.spf },
+      { label: 'DMARC', ok: !!dns.dmarc },
+      { label: 'A/AAAA', ok: dns.a && dns.a.length > 0 },
+    ];
+    if (emailIntelPosture) {
+      emailIntelPosture.innerHTML = posture.map(p =>
+        `<span class="posture-tag ${p.ok ? 'present' : 'missing'}"><span class="p-dot"></span>${esc(p.label)} ${p.ok ? 'present' : 'missing'}</span>`
+      ).join('');
+    }
   }
 
   function renderExposure(data) {
@@ -344,14 +371,17 @@
     }
     const hits = Array.isArray(data.hits) ? data.hits : [];
     const hitCount = data.hitCount ?? hits.length;
+    const exposed = hitCount > 0;
     emailExposureMeta.textContent = `${hitCount} leak entry(ies) · ${data.total || 0} pages scanned`;
-    const summary = `<div class="exp-summary">
-      <span class="pill ${hitCount > 0 ? 'strong' : ''}">${hitCount > 0 ? `${hitCount} hits` : 'No hits'}</span>
-      <span class="pill">${data.total || 0} log pages</span>
-      <span class="pill">${data.durationMs ?? 0} ms</span>
+    const banner = `<div class="exp-banner ${exposed ? 'exposed' : 'clean'}">
+      <div class="b-icon">${exposed ? '!' : '✓'}</div>
+      <div>
+        <div class="b-title">${exposed ? `${hitCount} leaked credential entry(ies) found` : 'No exposure found'}</div>
+        <div class="b-sub">${data.total || 0} stealer-log pages scanned · ${data.durationMs ?? 0} ms</div>
+      </div>
     </div>`;
     if (!hits.length) {
-      emailExposureBody.innerHTML = summary + `<div class="exp-empty">// no stealer-log exposure found for this address</div>`;
+      emailExposureBody.innerHTML = banner + `<div class="exp-empty">// no stealer-log exposure found for this address</div>`;
       return;
     }
     const list = hits.slice(0, 40).map(h => `
@@ -359,7 +389,7 @@
         <div class="h-origin">${esc(h.origin || 'unknown source')}</div>
         <div class="h-meta">${esc([h.password, h.email, h.browser, h.os, h.country].filter(Boolean).join(' · ') || '')}</div>
       </div>`).join('');
-    emailExposureBody.innerHTML = summary + `<div class="exp-hit-list">${list}</div>`;
+    emailExposureBody.innerHTML = banner + `<div class="exp-hit-list">${list}</div>`;
   }
 
   async function runIntel(email) {
@@ -367,7 +397,7 @@
       const res = await fetch('/api/email-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, action: 'intel' }) });
       const text = await res.text();
       const data = JSON.parse(text);
-      if (res.ok && !data.error) { renderIntel(data); log(`Intelligence: ${data.classificationLabel} · ${data.domain}`, 'ok'); return; }
+      if (res.ok && !data.error) { renderIntel(data); log(`Intelligence: ${data.classificationLabel} · ${data.domain}`, 'ok'); setPhase(emailPhaseIntelVal, emailPhaseIntelDot, `${data.classificationLabel}`, 'ok'); return; }
       if (res.status === 429) log('Intel: rate limit reached, skipped', 'warn');
       else log('Intel: unavailable', 'warn');
     } catch (_) { log('Intel: failed', 'warn'); }
@@ -379,9 +409,10 @@
       const res = await fetch('/api/stealer-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, maxPages: 5 }) });
       const text = await res.text();
       let data; try { data = JSON.parse(text); } catch { data = { error: text.slice(0,120) }; }
-      if (res.status === 401) { renderExposure({ error: 'Login required' }); return; }
-      if (res.ok && !data.error) { renderExposure(data); log(`Exposure: ${data.hitCount ?? 0} hits in ${data.total ?? 0} pages`, data.hitCount > 0 ? 'hit' : 'ok'); return; }
+      if (res.status === 401) { renderExposure({ error: 'Login required' }); setPhase(emailPhaseExposureVal, emailPhaseExposureDot, 'Login required', 'warn'); return; }
+      if (res.ok && !data.error) { renderExposure(data); log(`Exposure: ${data.hitCount ?? 0} hits in ${data.total ?? 0} pages`, data.hitCount > 0 ? 'hit' : 'ok'); setPhase(emailPhaseExposureVal, emailPhaseExposureDot, `${data.hitCount ?? 0} hits`, data.hitCount > 0 ? 'hit' : 'ok'); return; }
       renderExposure({ error: data.error || `HTTP ${res.status}` });
+      setPhase(emailPhaseExposureVal, emailPhaseExposureDot, 'Failed', 'warn');
       log('Exposure: failed', 'warn');
     } catch (_) { renderExposure({ error: 'Network error' }); log('Exposure: failed', 'warn'); }
   }
@@ -443,6 +474,7 @@
     scanBtn.disabled = true;
     progressBlock.classList.add('show');
     resultsBlock.classList.remove('show');
+    emailSummaryBlock.style.display = 'none';
     emailIntelBlock.style.display = 'none';
     emailExposureBlock.style.display = 'none';
     logBlock.innerHTML = '';
@@ -486,6 +518,8 @@
         : `No public account presence detected by current modules${inconclusive ? ` · ${inconclusive} inconclusive` : ''}`;
       setProgress(78, 'Full scan: presence complete, now intel + exposure...');
       log(`Presence: ${data.found}/${data.checked} found in ${data.durationMs}ms`, 'hit');
+      showSummary();
+      setPhase(emailPhasePresenceVal, emailPhasePresenceDot, `${data.found}/${data.checked} found`, data.found > 0 ? 'hit' : 'ok');
       resultsBlock.classList.add('show');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'email', query: email, status: (data.found > 0) ? 'found' : 'none' } })); } catch (_) {}
       saveHistory({ email, found: data.found || 0, checked: data.checked || 0, ts: Date.now() });
