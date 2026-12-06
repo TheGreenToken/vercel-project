@@ -45,6 +45,15 @@
       </div>
       <p class="home-lede">Defensive OSINT. Key-free, export-ready, built for real research.</p>
 
+      <form class="quick-scan" id="quickScanForm" role="search" autocomplete="off">
+        <div class="quick-scan-field">
+          <span class="quick-scan-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+          <input type="text" id="quickScanInput" placeholder="Email, username, IP or domain…" aria-label="Quick scan a target" spellcheck="false">
+          <button class="quick-scan-btn" id="quickScanBtn" type="submit">Scan</button>
+        </div>
+        <div class="quick-scan-hint"><span class="qs-dot"></span>Auto-detects the target · free · key-free · no login</div>
+      </form>
+
       <div class="home-cta">
         <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Open the toolkit</a>
         <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Log in with Discord</button>
