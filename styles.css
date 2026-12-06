@@ -89,7 +89,7 @@ body{
   position:relative;
 }
 /* full-page background layer (fixed element — smooth on mobile too) */
-.page-bg{position:fixed;inset:0;z-index:0;background:url('/images/creation-bg.jpg') center/cover no-repeat;pointer-events:none}
+.page-bg{position:fixed;inset:0;z-index:0;background:url('/images/phone-wallpaper.jpg') center/cover no-repeat;pointer-events:none}
 
 /* soft ambient glow, not a hard gradient wash */
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
@@ -102,7 +102,6 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:linear-gradient(to bottom,rgba(0,0,0,.66),rgba(0,0,0,.52) 40%,rgba(0,0,0,.55));}
 @media (max-width:640px){
-  .page-bg{background:url('/images/phone-wallpaper.jpg') center/cover no-repeat}
   body::after{background:linear-gradient(to bottom,rgba(0,0,0,.74),rgba(0,0,0,.62) 40%,rgba(0,0,0,.66))}
 }
 ::selection{background:var(--ink);color:var(--bg)}
