@@ -154,8 +154,6 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .quick-scan-btn{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);letter-spacing:.06em;text-transform:uppercase;padding:0 30px;border:none;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600;transition:all var(--dur) var(--ease-out);min-height:var(--touch-min);border-radius:var(--r-md);flex-shrink:0;display:inline-flex;align-items:center}
 .quick-scan-btn:hover{background:transparent;color:var(--text)}
 .quick-scan-btn:active{transform:scale(.96)}
-.quick-scan-hint{display:flex;align-items:center;gap:8px;margin-top:var(--sp-5);font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--text-faint);letter-spacing:.04em}
-.qs-dot{width:5px;height:5px;border-radius:50%;background:var(--ink);flex-shrink:0;opacity:.6}
 @media (max-width:640px){.quick-scan-field{padding:6px 6px 6px 14px}.quick-scan-btn{padding:0 20px;font-size:var(--fs-xs)}}
 
 .home-cta{display:flex;gap:12px;margin-top:var(--sp-9);flex-wrap:wrap}
