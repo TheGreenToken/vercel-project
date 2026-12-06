@@ -377,6 +377,35 @@ input::placeholder{color:var(--c-text-faint)}
 .kv-val.mono{font-size:.76rem}
 @media (max-width:640px){.kv-grid{grid-template-columns:1fr}}
 
+/* email scan summary (3-phase overview) */
+.scan-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--c-border-soft);border:1px solid var(--c-border-soft);border-radius:var(--r-lg);overflow:hidden;margin-bottom:18px}
+.phase-chip{background:var(--c-surface);padding:14px 18px;display:flex;align-items:center;gap:12px;min-width:0}
+.phase-dot{width:9px;height:9px;border-radius:50%;background:var(--c-text-faint);flex-shrink:0}
+.phase-dot[data-state="ok"]{background:var(--c-text)}
+.phase-dot[data-state="hit"]{background:var(--c-text)}
+.phase-dot[data-state="warn"]{background:var(--c-text-muted)}
+.phase-label{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c-text-faint)}
+.phase-val{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);color:var(--c-text);margin-top:3px}
+@media (max-width:640px){.scan-summary{grid-template-columns:1fr}}
+
+/* email intel posture tags */
+.intel-posture{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.posture-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--c-border);padding:7px 12px;border-radius:var(--r-pill);font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--c-text-muted);letter-spacing:.04em;text-transform:uppercase}
+.posture-tag .p-dot{width:7px;height:7px;border-radius:50%;background:var(--c-text-faint)}
+.posture-tag.present .p-dot{background:var(--c-text)}
+.posture-tag.present{color:var(--c-text);border-color:var(--c-text)}
+.posture-tag.missing{color:var(--c-text-faint);border-style:dashed}
+
+/* exposure banner */
+.exp-banner{display:flex;align-items:center;gap:12px;padding:16px 22px;border:1px solid var(--c-border);border-radius:var(--r-lg);margin-bottom:14px}
+.exp-banner .b-icon{width:30px;height:30px;border-radius:50%;border:1px solid var(--c-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--c-text-faint)}
+.exp-banner.clean{background:var(--c-surface)}
+.exp-banner.clean .b-icon{border-color:var(--c-text);color:var(--c-text)}
+.exp-banner.exposed{background:var(--c-surface-2);border-color:var(--c-text)}
+.exp-banner.exposed .b-icon{border-color:var(--c-text);color:var(--c-text);font-weight:600}
+.exp-banner .b-title{font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm);color:var(--c-text)}
+.exp-banner .b-sub{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--c-text-muted);margin-top:2px}
+
 /* email exposure summary */
 .exp-summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--c-border-soft);font-family:'JetBrains Mono',monospace;font-size:var(--fs-sm)}
 .exp-summary .pill{border:1px solid var(--c-border);padding:6px 12px;border-radius:var(--r-pill);color:var(--c-text-muted)}

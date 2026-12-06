@@ -472,6 +472,21 @@
         </div>
       </div>
 
+      <div class="scan-summary" id="emailSummaryBlock" style="display:none;">
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Presence</div><div class="phase-val" id="emailPhasePresenceVal">—</div></div>
+        </div>
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Intelligence</div><div class="phase-val" id="emailPhaseIntelVal">—</div></div>
+        </div>
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Exposure</div><div class="phase-val" id="emailPhaseExposureVal">—</div></div>
+        </div>
+      </div>
+
       <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Account Presence</div></div>
       <div class="results-head">
         <div class="results-title">Email Footprint Report</div>
@@ -505,6 +520,7 @@
         <div class="results-count" id="emailIntelMeta"></div>
       </div>
       <div class="kv-grid" id="emailIntelGrid"></div>
+      <div class="intel-posture" id="emailIntelPosture"></div>
     </div>
 
     <div class="results-block" id="emailExposureBlock" style="display:none;">
