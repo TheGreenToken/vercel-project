@@ -108,15 +108,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 ::selection{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--r-xs)}
 
-.wrap{position:relative;z-index:1;max-width:var(--wrap-max);margin:0 auto;padding:var(--wrap-pad-y) var(--wrap-pad-x) calc(var(--wrap-pad-y) + 60px)}
+.wrap{position:relative;z-index:1;max-width:var(--wrap-max);margin:0 auto;padding:var(--wrap-pad-y) var(--wrap-pad-x) var(--wrap-pad-y)}
 
-/* ---------- footer ---------- */
-footer.footer{position:fixed;bottom:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--wrap-pad-x);z-index:5;background:linear-gradient(to top,var(--bg) 30%,transparent);pointer-events:none}
-.footer-left{font-family:'Newsreader',serif;font-size:var(--fs-md);color:var(--text-muted);font-style:italic}
-.footer-right{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);letter-spacing:.04em;color:var(--text-faint);white-space:nowrap}
-.footer-right a{color:var(--text-faint);text-decoration:none;cursor:pointer;pointer-events:auto;transition:color .2s}
-.footer-right a:hover{color:var(--text)}
-.footer-right span{color:var(--text-muted);margin-left:var(--sp-3)}
 
 /* ---------- top bar / auth ---------- */
 .auth-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(36px,5vh,56px);min-height:44px}
@@ -576,8 +569,6 @@ button::-moz-focus-inner,a::-moz-focus-inner{border:0;padding:0}
   .profile-avatar{width:56px;height:56px}
   .profile-stats{gap:20px}
   .stat-item{padding-right:20px}
-  footer.footer{padding:0 20px}
-  .footer-left{display:none}
   .tool-index-row{grid-template-columns:auto 1fr auto;gap:var(--sp-4)}
   .tool-index-cat{display:none}
   .home-stats{gap:8px}
@@ -622,12 +613,5 @@ button,input,textarea,select,a{-webkit-tap-highlight-color:transparent;touch-act
   /* roomier touch targets on dense controls */
   .filter-btn,.filter-tab,.depth-btn{min-height:var(--touch-min)}
   .kv-cell,.ip-cell,.phase-chip{min-height:var(--touch-min)}
-  /* avoid the fixed footer covering the last row on small screens */
-  .wrap{padding-bottom:calc(var(--wrap-pad-y) + 60px + env(safe-area-inset-bottom,0px))}
-  footer.footer{padding:0 16px calc(8px + env(safe-area-inset-bottom,0px))}
-  .footer-right{font-size:.6rem}
-}
-/* notch / home-indicator insets for fixed bottom bar */
-@supports (padding:max(0px)){
-  footer.footer{bottom:max(0px,env(safe-area-inset-bottom,0px))}
+  .wrap{padding-bottom:calc(var(--wrap-pad-y) + env(safe-area-inset-bottom,0px))}
 }
