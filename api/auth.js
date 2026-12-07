@@ -4,7 +4,8 @@ const crypto = require("crypto");
 const kv     = require("../lib/kv");
 const { kvRateLimit, getCorsHeaders } = require("../lib/middleware");
 const { createSessionToken, verifySessionToken, blacklistToken } = require("../lib/session");
-const { upsertUserLogin, getUserByDiscordId, getDatabaseUrl } = require("../lib/db");
+const { upsertUserLogin, getUserByDiscordId, getDatabaseUrl, initDb } = require("../lib/db");
+const { appendLookup, getLookups, makeEntry, clearLookups } = require("../lib/lookuplog");
 
 const SESSION_COOKIE = "mono_session";
 const STATE_TTL = 10 * 60; // 10 min
@@ -106,6 +107,39 @@ module.exports = async function handler(req, res) {
   const rlLimit = action === "callback" ? 30 : 60;
   if (await kvRateLimit(rlKey, rlLimit, 60)) {
     return json(res, 429, { error: "Too many requests. Try again later." });
+  }
+
+  // ---- DB DIAGNOSTIC (TEMPORARY) ----
+  if (action === "dbcheck") {
+    if (req.method !== "GET") return json(res, 405, { error: "Method Not Allowed" });
+    const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const rows = [];
+    const add = (k, v) => rows.push(`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`);
+    const url = getDatabaseUrl();
+    add("hasUrl", !!url);
+    if (url) { try { add("urlHost", new URL(url.replace("postgresql://", "postgres://")).host); } catch (_) { add("urlHost", "parse-error"); } }
+    try {
+      await initDb();
+      add("initDb", "ok");
+      const uid = "000000000000000000";
+      await clearLookups(uid).catch((e) => add("clearErr", String(e && e.message)));
+      await appendLookup(uid, makeEntry("dbcheck", "diag", "ok", 1));
+      const entries = await getLookups(uid);
+      add("writeReadCount", entries.length);
+      add("entry", JSON.stringify(entries[0] || null));
+      await clearLookups(uid).catch(() => {});
+      add("cleaned", "true");
+    } catch (e) {
+      add("error", String((e && e.message) || e));
+      add("stack", String((e && e.stack) || "").slice(0, 400));
+    }
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.statusCode = 200;
+    res.end(`<!doctype html><html><head><meta charset="utf-8"><title>dbcheck</title>
+<style>body{font-family:monospace;background:#0a0a0b;color:#f4f4f3;padding:24px}table{border-collapse:collapse}td{padding:6px 12px;border-bottom:1px solid #262629}td:first-child{color:#828286;width:200px}</style>
+</head><body><h3>DB diagnostic</h3><table>${rows.join("")}</table></body></html>`);
+    return;
   }
 
   function signState(payload) {
