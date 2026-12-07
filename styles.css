@@ -489,10 +489,19 @@ input::placeholder{color:var(--c-text-faint)}
 .ip-label{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--c-text-faint);text-transform:uppercase;letter-spacing:.06em}
 .ip-value{font-family:'Newsreader',serif;font-size:1.3rem;color:var(--c-text);margin-top:6px;letter-spacing:-.01em;word-break:break-word}
 .map-card{position:relative;width:100%;aspect-ratio:2/1;border:1px solid var(--c-border);background:var(--void,#060708);overflow:hidden;margin-bottom:var(--sp-6);border-radius:var(--r-md)}
-.world-map{position:absolute;inset:0;width:100%;height:100%;display:block}
-.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:50% 50%;pointer-events:none}
-.map-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
-.pin-dot{width:10px;height:10px;border-radius:50%;background:var(--c-text);box-shadow:0 0 0 4px rgba(244,244,243,.18)}
+.map-el{position:absolute;inset:0;background:var(--void,#060708)}
+/* MapLibre controls tuned to the mono console */
+.map-el .maplibregl-ctrl-group{background:var(--c-surface-2);border:1px solid var(--c-border-strong);box-shadow:none;border-radius:var(--r-sm)}
+.map-el .maplibregl-ctrl-group button{background:var(--c-surface);color:var(--c-text-muted);border-bottom:1px solid var(--c-border)}
+.map-el .maplibregl-ctrl-group button:hover{background:var(--c-surface-2);color:var(--c-text)}
+.map-el .maplibregl-ctrl-attrib{background:rgba(6,7,8,.6);color:var(--c-text-faint);font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.04em;border-radius:var(--r-sm);padding:2px 8px}
+.map-el .maplibregl-ctrl-attrib a{color:var(--c-text-muted)}
+.map-el canvas{border-radius:var(--r-md)}
+/* map pin — rendered as a MapLibre marker element (MapLibre sets position) */
+.map-pin{display:flex;flex-direction:column;align-items:center;position:relative}
+.map-pin.show .pin-dot{animation:pinDrop .4s var(--ease-out) both}
+@keyframes pinDrop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.pin-dot{width:10px;height:10px;border-radius:50%;background:var(--c-text);box-shadow:0 0 0 4px rgba(244,244,243,.18);position:relative;z-index:1}
 .pin-pulse{position:absolute;top:50%;left:50%;width:10px;height:10px;border:1px solid var(--c-text);border-radius:50%;transform:translate(-50%,-50%);animation:pinPulse 2s ease-out infinite}
 @keyframes pinPulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.7}100%{transform:translate(-50%,-50%) scale(6);opacity:0}}
 .pin-label{font-family:'JetBrains Mono',monospace;font-size:var(--fs-xs);color:var(--c-text);background:var(--c-surface-2);border:1px solid var(--c-border-strong);padding:3px 9px;margin-top:6px;white-space:nowrap;border-radius:var(--r-sm)}

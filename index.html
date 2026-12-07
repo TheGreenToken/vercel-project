@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="mono — an OSINT toolkit. Clean, export-ready intelligence workflows from one interface.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com https://tiles.openfreemap.org data:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=()">
@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=2">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css?v=3">
 </head>
 <body>
 <div class="page-bg" aria-hidden="true"></div>
@@ -705,13 +706,7 @@
       </div>
 
       <div class="map-card">
-        <img class="world-map" src="/world-map.svg" alt="World map showing the located target" />
-        <div class="map-grid"></div>
-        <div class="map-pin" id="ipMapPin">
-          <span class="pin-pulse"></span>
-          <span class="pin-dot"></span>
-          <span class="pin-label" id="ipPinLabel"></span>
-        </div>
+        <div class="map-el" id="ipMap" aria-label="Interactive map showing the located target"></div>
         <div class="map-overlay" id="ipMapOverlay"></div>
         <div class="map-empty" id="ipMapEmpty">// no geolocation coordinates for this target</div>
       </div>

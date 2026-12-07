@@ -27,18 +27,54 @@
   const ipHistorySection = $('ipHistorySection');
   const ipHistoryList = $('ipHistoryList');
   const ipGridBody = $('ipGridBody');
-  const mapPin = $('ipMapPin');
+  const mapEl = $('ipMap');
   const mapEmpty = $('ipMapEmpty');
   const mapOverlay = $('ipMapOverlay');
-  const pinLabel = $('ipPinLabel');
   const cdnNote = $('ipCdnNote');
   const ipCountry = $('ipCountry');
 
-  // Equirectangular projection (viewBox 1000x500): map lat/lon to %.
-  function project(lat, lon) {
-    const x = ((Number(lon) + 180) / 360) * 100;
-    const y = ((90 - Number(lat)) / 180) * 100;
-    return { x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) };
+  // ---- OpenFreeMap (MapLibre) integration ----
+  // Lazy-loaded on first successful lookup; tiles are free, no API key.
+  let mapLib = null;
+  let map = null;
+  let marker = null;
+  let mapFailed = false;
+  async function loadMapLib() {
+    if (mapLib) return mapLib;
+    const mod = await import('/vendor/maplibre-gl.mjs?v=3');
+    mapLib = mod;
+    return mapLib;
+  }
+  async function ensureMap() {
+    if (map || mapFailed) return map;
+    try {
+      const lib = await loadMapLib();
+      map = new lib.Map({
+        container: 'ipMap',
+        style: 'https://tiles.openfreemap.org/styles/dark',
+        center: [0, 20],
+        zoom: 1.4,
+        attributionControl: true,
+      });
+      map.on('load', () => { if (map) map.resize(); });
+      map.on('error', () => { mapFailed = true; });
+    } catch (e) {
+      mapFailed = true;
+      console.warn('map init failed', e);
+    }
+    return map;
+  }
+  function showMapTarget(lat, lon, label) {
+    if (!map || mapFailed) return;
+    map.flyTo({ center: [lon, lat], zoom: 4, duration: 1200 });
+    if (marker) { marker.remove(); marker = null; }
+    const el = document.createElement('div');
+    el.className = 'map-pin show';
+    el.innerHTML = '<span class="pin-pulse"></span><span class="pin-dot"></span><span class="pin-label">' + esc(san(label, 80)) + '</span>';
+    marker = new mapLib.Marker({ element: el, anchor: 'bottom' }).setLngLat([lon, lat]).addTo(map);
+  }
+  function clearMapTarget() {
+    if (marker) { marker.remove(); marker = null; }
   }
 
   let currentData = null;
@@ -134,21 +170,17 @@
     if (!d) { ipGridBody.innerHTML = ''; resultsCount.textContent = ''; return; }
     const g = d.geo || {};
     if (d.status === 'found' && g.lat != null && g.lon != null) {
-      const p = project(g.lat, g.lon);
-      mapPin.style.left = p.x + '%';
-      mapPin.style.top = p.y + '%';
       const label = [g.city, g.country].filter(Boolean).join(' · ') || d.ip;
-      pinLabel.textContent = san(label, 80);
-      mapPin.classList.add('show');
       mapEmpty.style.display = 'none';
       const ov = [];
       ov.push('<div class="map-chip"><b>' + esc(g.lat) + ',' + esc(g.lon) + '</b></div>');
       if (d.cdn) ov.push('<div class="map-chip">' + esc(d.cdn.cdn) + '</div>');
       mapOverlay.innerHTML = ov.join('');
+      ensureMap().then((m) => { if (m) showMapTarget(g.lat, g.lon, label); });
     } else {
-      mapPin.classList.remove('show');
       mapEmpty.style.display = 'flex';
       mapOverlay.innerHTML = '';
+      clearMapTarget();
     }
     if (d.cdn) {
       cdnNote.style.display = 'block';
