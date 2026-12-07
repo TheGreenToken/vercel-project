@@ -51,7 +51,7 @@
       const lib = await loadMapLib();
       map = new lib.Map({
         container: 'ipMap',
-        style: 'https://tiles.openfreemap.org/styles/dark',
+        style: '/vendor/map-style.json?v=4',
         center: [0, 20],
         zoom: 1.4,
         attributionControl: true,
