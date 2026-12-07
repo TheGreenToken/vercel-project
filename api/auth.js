@@ -4,8 +4,8 @@ const crypto = require("crypto");
 const kv     = require("../lib/kv");
 const { kvRateLimit, getCorsHeaders } = require("../lib/middleware");
 const { createSessionToken, verifySessionToken, blacklistToken } = require("../lib/session");
-const { upsertUserLogin, getUserByDiscordId, getDatabaseUrl, initDb } = require("../lib/db");
-const { appendLookup, getLookups, makeEntry, clearLookups } = require("../lib/lookuplog");
+const { upsertUserLogin, getUserByDiscordId, getDatabaseUrl, initDb, insertLookupLog, listLookupLogs, deleteLookupLogs } = require("../lib/db");
+const { getLookups } = require("../lib/lookuplog");
 
 const SESSION_COOKIE = "mono_session";
 const STATE_TTL = 10 * 60; // 10 min
@@ -122,12 +122,16 @@ module.exports = async function handler(req, res) {
       await initDb();
       add("initDb", "ok");
       const uid = "000000000000000000";
-      await clearLookups(uid).catch((e) => add("clearErr", String(e && e.message)));
-      await appendLookup(uid, makeEntry("dbcheck", "diag", "ok", 1));
+      // Direct insert (bypass appendLookup's silent catch) to surface real errors.
+      await insertLookupLog({ discordId: uid, tool: "dbcheck", query: "diag", status: "ok", durationMs: 1 });
+      add("insert", "ok");
+      const { rows } = await listLookupLogs({ discordId: uid, limit: 5 });
+      add("writeReadCount", rows.length);
+      add("entry", JSON.stringify(rows[0] || null));
+      // Also exercise the lookuplog read path used by the API.
       const entries = await getLookups(uid);
-      add("writeReadCount", entries.length);
-      add("entry", JSON.stringify(entries[0] || null));
-      await clearLookups(uid).catch(() => {});
+      add("getLookupsCount", entries.length);
+      await deleteLookupLogs({ discordId: uid });
       add("cleaned", "true");
     } catch (e) {
       add("error", String((e && e.message) || e));
