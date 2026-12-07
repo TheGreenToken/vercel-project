@@ -3,1426 +3,300 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="mono — an OSINT toolkit. Clean, export-ready intelligence workflows from one interface.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com https://cdn.discordapp.com data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=()">
-<title>AntiSec — Email Intelligence</title>
-<link rel="icon" type="image/x-icon" href="logo.ico">
+<title>mono — OSINT toolkit</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
+<link rel="alternate icon" href="/images/mono-mark.png?v=5" type="image/png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Share+Tech+Mono&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
-
-<style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-:root {
-  --black:    #000000;
-  --white:    #ffffff;
-  --red:      #e8000f;
-  --red-dim:  #6b0007;
-  --red-glow: rgba(232,0,15,0.18);
-  --line-r:   rgba(232,0,15,0.55);
-  --line-w:   rgba(255,255,255,0.1);
-  --text:     #d0d0d0;
-  --muted:    #3a3a3a;
-  --surface:  #080808;
-
-  --wrap-pad-x: clamp(16px, 4vw, 48px);
-  --wrap-pad-y: clamp(64px, 10vh, 100px);
-  --touch-min:  44px;
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--black);
-  color: var(--text);
-  font-family: 'Barlow', sans-serif;
-  font-weight: 300;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  cursor: crosshair;
-}
-
-#authOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.97);
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 0.5s ease both;
-}
-#authOverlay.hidden { display: none; }
-
-.auth-box {
-  width: min(420px, 92vw);
-  padding: clamp(28px, 5vw, 48px) clamp(22px, 5vw, 42px);
-  border: 1px solid #1a1a1a;
-  border-top: 2px solid var(--red);
-  background: #020202;
-  position: relative;
-  overflow: hidden;
-}
-.auth-box::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 60px;
-  background: linear-gradient(180deg, rgba(232,0,15,0.04) 0%, transparent 100%);
-  pointer-events: none;
-}
-
-.auth-corner {
-  position: absolute;
-  width: 10px; height: 10px;
-  pointer-events: none;
-}
-.auth-corner::before, .auth-corner::after { content: ''; position: absolute; background: var(--red); }
-.auth-corner::before { width: 100%; height: 1px; }
-.auth-corner::after  { width: 1px; height: 100%; }
-.auth-corner.tl { top: -1px; left: -1px; }
-.auth-corner.tl::before { top: 0; left: 0; }
-.auth-corner.tl::after  { top: 0; left: 0; }
-.auth-corner.tr { top: -1px; right: -1px; transform: scaleX(-1); }
-.auth-corner.tr::before { top: 0; left: 0; }
-.auth-corner.tr::after  { top: 0; left: 0; }
-.auth-corner.bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
-.auth-corner.bl::before { top: 0; left: 0; }
-.auth-corner.bl::after  { top: 0; left: 0; }
-.auth-corner.br { bottom: -1px; right: -1px; transform: scale(-1); }
-.auth-corner.br::before { top: 0; left: 0; }
-.auth-corner.br::after  { top: 0; left: 0; }
-
-.auth-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-.auth-eyebrow {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.52rem;
-  letter-spacing: 0.35em;
-  color: #2a2a2a;
-  text-transform: uppercase;
-}
-.auth-logo {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 700;
-  font-size: clamp(1.9rem, 7vw, 2.6rem);
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-}
-.auth-logo .anti { color: var(--white); }
-.auth-logo .sec  { color: var(--red); }
-
-.auth-underline {
-  display: block;
-  height: 1px;
-  background: linear-gradient(90deg, var(--red) 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
-  margin-bottom: 24px;
-}
-
-.auth-steps {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  margin-bottom: 28px;
-}
-.auth-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-.auth-step-dot {
-  width: 28px;
-  height: 28px;
-  border: 1px solid #151515;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.05em;
-  color: #1e1e1e;
-  transition: border-color 0.35s, color 0.35s, background 0.35s, box-shadow 0.35s;
-  flex-shrink: 0;
-}
-.auth-step-dot.active {
-  border-color: var(--red);
-  color: var(--red);
-  background: rgba(232,0,15,0.07);
-  box-shadow: 0 0 12px rgba(232,0,15,0.15);
-}
-.auth-step-dot.done {
-  border-color: #1e1e1e;
-  color: #1e1e1e;
-  background: #080808;
-}
-.auth-step-label {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.46rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #1a1a1a;
-  transition: color 0.35s;
-  white-space: nowrap;
-}
-.auth-step-dot.active ~ .auth-step-label,
-.auth-step:has(.auth-step-dot.active) .auth-step-label { color: var(--red); opacity: 0.6; }
-.auth-step-connector {
-  width: 36px;
-  height: 1px;
-  background: #0e0e0e;
-  margin-top: 13px;
-  transition: background 0.35s;
-  flex-shrink: 0;
-}
-.auth-step-connector.done { background: #1e1e1e; }
-
-.auth-step-wrap {
-  display: flex;
-  align-items: flex-start;
-}
-
-.auth-label {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.55rem;
-  letter-spacing: 0.28em;
-  color: #2a2a2a;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.auth-label::before {
-  content: '';
-  width: 4px; height: 4px;
-  border: 1px solid var(--red);
-  display: block;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-}
-
-.auth-input-row {
-  display: flex;
-  border: 1px solid #151515;
-  position: relative;
-  margin-bottom: 6px;
-  transition: border-color 0.3s;
-  min-height: var(--touch-min);
-}
-.auth-input-row::before {
-  content: '';
-  position: absolute;
-  bottom: -1px; left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--red);
-  transition: width 0.4s ease;
-}
-.auth-input-row:focus-within { border-color: #252525; }
-.auth-input-row:focus-within::before { width: 100%; }
-
-.auth-pw-icon {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.8rem;
-  color: var(--red);
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  border-right: 1px solid #151515;
-  background: #020202;
-  user-select: none;
-  flex-shrink: 0;
-  opacity: 0.7;
-}
-
-.auth-requirements {
-  margin-bottom: 16px;
-}
-.auth-req-toggle {
-  background: transparent;
-  border: none;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.56rem;
-  letter-spacing: 0.2em;
-  color: #252525;
-  cursor: pointer;
-  padding: 10px 0;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
-  transition: color 0.2s;
-  text-transform: uppercase;
-  width: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-.auth-req-toggle:hover { color: #3a3a3a; }
-.auth-req-toggle::before {
-  content: '▶';
-  font-size: 0.4rem;
-  transition: transform 0.2s;
-  display: inline-block;
-}
-.auth-req-toggle.open::before { transform: rotate(90deg); }
-.auth-req-body {
-  display: none;
-  margin-top: 10px;
-  padding: 12px 14px;
-  border: 1px solid #0d0d0d;
-  border-left: 2px solid #1a0002;
-  background: #010101;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.56rem;
-  color: #2a2a2a;
-  letter-spacing: 0.06em;
-  line-height: 1.9;
-}
-.auth-req-body.open { display: block; }
-.auth-req-body strong { color: #c8ff00; }
-.auth-req-body span  { color: #444; }
-
-.auth-hint {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.55rem;
-  color: #1a1a1a;
-  margin-bottom: 20px;
-  letter-spacing: 0.1em;
-  line-height: 1.6;
-}
-
-.auth-confirm-status {
-  text-align: center;
-  padding: 20px 0 16px;
-}
-.auth-confirm-pulse {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  color: #2a2a2a;
-  margin-bottom: 20px;
-}
-.auth-confirm-pulse::before {
-  content: '';
-  width: 6px; height: 6px;
-  background: var(--red);
-  border-radius: 50%;
-  animation: pulse-dot 1.4s ease-in-out infinite;
-  flex-shrink: 0;
-  opacity: 0.6;
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 0.2; transform: scale(0.8); }
-  50% { opacity: 0.8; transform: scale(1.2); }
-}
-.auth-confirm-countdown {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.52rem;
-  letter-spacing: 0.15em;
-  color: #1a1a1a;
-  margin-bottom: 22px;
-}
-
-.auth-confirmed-flash {
-  display: none;
-  text-align: center;
-  padding: 14px 0;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
-  color: #2a6600;
-  animation: fadeIn 0.4s ease both;
-}
-.auth-confirmed-flash.show { display: block; }
-
-.btn-auth {
-  width: 100%;
-  background: #020202;
-  color: var(--muted);
-  border: 1px solid #151515;
-  padding: 14px 20px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  cursor: crosshair;
-  transition: border-color 0.25s, color 0.25s;
-  position: relative;
-  overflow: hidden;
-  min-height: var(--touch-min);
-  -webkit-tap-highlight-color: transparent;
-  margin-bottom: 6px;
-}
-.btn-auth::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--red);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.28s ease;
-}
-.btn-auth:hover::before { transform: scaleX(1); }
-.btn-auth:hover { color: var(--white); border-color: var(--red); }
-.btn-auth span { position: relative; z-index: 1; }
-.btn-auth:disabled { opacity: 0.3; cursor: not-allowed; }
-.btn-auth:disabled::before { display: none; }
-.btn-auth.secondary {
-  opacity: 0.4;
-  font-size: 0.72rem;
-  padding: 10px 0;
-  letter-spacing: 0.2em;
-}
-.btn-auth.secondary:hover { opacity: 0.7; }
-
-.auth-error {
-  margin-top: 14px;
-  padding: 10px 14px;
-  border: 1px solid #2a0003;
-  border-left: 2px solid var(--red);
-  background: #020202;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.62rem;
-  color: var(--red);
-  letter-spacing: 0.08em;
-  display: none;
-  line-height: 1.6;
-}
-.auth-error.show { display: block; }
-
-.auth-attempts {
-  margin-top: 10px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.52rem;
-  color: #1a1a1a;
-  letter-spacing: 0.15em;
-  text-align: center;
-  min-height: 14px;
-}
-
-.auth-scanning {
-  display: none;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.58rem;
-  color: var(--red);
-  letter-spacing: 0.2em;
-  text-align: center;
-  margin-top: 12px;
-  opacity: 0.7;
-}
-.auth-scanning.show { display: block; }
-
-
-.vline {
-  position: fixed;
-  top: 0; bottom: 0;
-  width: 1px;
-  pointer-events: none;
-  z-index: 0;
-}
-.vline-l1 { left: clamp(16px, 4vw, 48px);  background: var(--line-w); }
-.vline-l2 { left: clamp(28px, 6vw, 80px);  background: var(--line-r); opacity: 0.4; }
-.vline-r1 { right: clamp(16px, 4vw, 48px); background: var(--line-w); }
-.vline-r2 { right: clamp(28px, 6vw, 80px); background: var(--line-r); opacity: 0.4; }
-
-.hline {
-  position: fixed;
-  left: 0; right: 0;
-  height: 1px;
-  pointer-events: none;
-  z-index: 0;
-}
-.hline-t { top: clamp(40px, 8vh, 64px);    background: linear-gradient(90deg, transparent, var(--line-r) 20%, var(--line-w) 80%, transparent); }
-.hline-b { bottom: clamp(28px, 4vh, 40px); background: linear-gradient(90deg, transparent, var(--line-w) 20%, var(--line-r) 80%, transparent); }
-
-.corner {
-  position: fixed;
-  width: clamp(12px, 3vw, 20px);
-  height: clamp(12px, 3vh, 20px);
-  pointer-events: none;
-  z-index: 10;
-}
-.corner::before, .corner::after { content: ''; position: absolute; background: var(--red); }
-.corner::before { width: 100%; height: 1px; }
-.corner::after  { width: 1px; height: 100%; }
-.corner-tl { top: clamp(10px,2vw,20px); left: clamp(10px,2vw,20px); }
-.corner-tl::before { top: 0; left: 0; }
-.corner-tl::after  { top: 0; left: 0; }
-.corner-tr { top: clamp(10px,2vw,20px); right: clamp(10px,2vw,20px); transform: scaleX(-1); }
-.corner-tr::before { top: 0; left: 0; }
-.corner-tr::after  { top: 0; left: 0; }
-.corner-bl { bottom: clamp(10px,2vw,20px); left: clamp(10px,2vw,20px); transform: scaleY(-1); }
-.corner-bl::before { top: 0; left: 0; }
-.corner-bl::after  { top: 0; left: 0; }
-.corner-br { bottom: clamp(10px,2vw,20px); right: clamp(10px,2vw,20px); transform: scale(-1); }
-.corner-br::before { top: 0; left: 0; }
-.corner-br::after  { top: 0; left: 0; }
-
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 3px,
-    rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px
-  );
-  pointer-events: none;
-  z-index: 9999;
-}
-
-.wrap {
-  position: relative;
-  z-index: 1;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: var(--wrap-pad-y) var(--wrap-pad-x);
-}
-
-.logo-block {
-  margin-bottom: clamp(40px, 8vh, 72px);
-  animation: fadeIn 1s ease both;
-}
-
-.logo-eyebrow {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.52rem, 1.5vw, 0.6rem);
-  letter-spacing: 0.4em;
-  color: var(--muted);
-  text-transform: uppercase;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.logo-eyebrow::before {
-  content: '';
-  display: block;
-  width: 32px; height: 1px;
-  background: var(--red);
-  flex-shrink: 0;
-}
-
-.logo {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 700;
-  font-size: clamp(3rem, 12vw, 6.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  display: inline-block;
-}
-.logo .anti { color: var(--white); }
-.logo .sec  { color: var(--red); }
-
-.logo-underline {
-  display: block;
-  height: 1px;
-  background: linear-gradient(90deg, var(--red) 0%, var(--white) 40%, transparent 100%);
-  margin-top: 8px;
-}
-
-.logo-sub {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.58rem, 1.8vw, 0.68rem);
-  color: var(--muted);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  margin-top: 12px;
-  line-height: 1.8;
-}
-.logo-sub .slash { color: var(--red); margin: 0 6px; }
-
-.divider {
-  display: flex;
-  align-items: center;
-  margin-bottom: 44px;
-  animation: fadeIn 1s ease 0.2s both;
-}
-.divider::before { content: ''; flex: 1; height: 1px; background: var(--line-r); }
-.divider::after  { content: ''; flex: 1; height: 1px; background: var(--line-w); }
-.divider-label {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.55rem, 1.5vw, 0.6rem);
-  letter-spacing: 0.3em;
-  color: var(--red-dim);
-  padding: 0 16px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.input-section { animation: fadeIn 1s ease 0.3s both; }
-
-.field-label {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.56rem, 1.5vw, 0.62rem);
-  letter-spacing: 0.3em;
-  color: var(--muted);
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.field-label::before {
-  content: '';
-  width: 6px; height: 6px;
-  border: 1px solid var(--red);
-  display: block;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-}
-
-.input-row {
-  display: flex;
-  border: 1px solid #1a1a1a;
-  position: relative;
-  transition: border-color 0.3s;
-  min-height: var(--touch-min);
-}
-.input-row::before {
-  content: '';
-  position: absolute;
-  top: -1px; left: 0;
-  width: 40%; height: 1px;
-  background: var(--red);
-  transition: width 0.4s ease;
-}
-.input-row:focus-within { border-color: #2a2a2a; }
-.input-row:focus-within::before { width: 100%; background: linear-gradient(90deg, var(--red), var(--white)); }
-
-.input-at {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.9rem;
-  color: var(--red);
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  border-right: 1px solid #1a1a1a;
-  background: #030303;
-  user-select: none;
-  flex-shrink: 0;
-}
-
-input[type="text"] {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  padding: 14px 16px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.85rem, 2.5vw, 1rem);
-  color: var(--white);
-  caret-color: var(--red);
-  letter-spacing: 0.05em;
-}
-input::placeholder { color: #2a2a2a; }
-
-.btn-scan {
-  background: var(--black);
-  color: var(--white);
-  border: none;
-  border-left: 1px solid #1a1a1a;
-  padding: 0 clamp(16px, 4vw, 36px);
-  font-family: 'Oswald', sans-serif;
-  font-size: clamp(0.75rem, 2vw, 0.85rem);
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  cursor: crosshair;
-  transition: background 0.2s, color 0.2s;
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-  white-space: nowrap;
-  min-height: var(--touch-min);
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-scan::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--red);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s ease;
-}
-.btn-scan:hover::before { transform: scaleX(1); }
-.btn-scan:hover { color: var(--white); }
-.btn-scan span { position: relative; z-index: 1; }
-.btn-scan:disabled { opacity: 0.3; cursor: not-allowed; }
-.btn-scan:disabled::before { display: none; }
-
-.hint {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.56rem, 1.5vw, 0.62rem);
-  color: #222;
-  margin-top: 8px;
-  letter-spacing: 0.12em;
-}
-
-.progress-block {
-  display: none;
-  margin-top: 40px;
-  animation: fadeIn 0.4s ease both;
-}
-.progress-block.show { display: block; }
-
-.progress-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-  gap: 12px;
-}
-.progress-status {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.65rem, 2vw, 0.72rem);
-  color: var(--white);
-  letter-spacing: 0.08em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.progress-status::before { content: '▶ '; color: var(--red); }
-.progress-pct {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.68rem;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
-.progress-bar { height: 1px; background: #111; position: relative; overflow: visible; }
-.progress-fill {
-  height: 1px; background: var(--red);
-  width: 0%; transition: width 0.5s ease;
-  position: relative;
-}
-.progress-fill::after {
-  content: '';
-  position: absolute;
-  right: -1px; top: -2px;
-  width: 5px; height: 5px;
-  background: var(--red);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--red), 0 0 16px var(--red-glow);
-}
-
-.progress-sub { height: 1px; background: #0d0d0d; margin-top: 3px; }
-.progress-sub-fill { height: 1px; background: #2a2a2a; width: 0%; transition: width 0.8s ease; }
-
-.log-block {
-  margin-top: 20px;
-  background: #030303;
-  border: 1px solid #111;
-  border-left: 1px solid var(--red-dim);
-  padding: 14px 16px;
-  max-height: clamp(80px, 20vh, 120px);
-  overflow-y: auto;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.6rem, 1.5vw, 0.68rem);
-  line-height: 1.8;
-}
-.log-line     { color: #2e2e2e; }
-.log-line.ok  { color: #3a3a3a; }
-.log-line.hit { color: #5a5a5a; }
-.log-line.err { color: var(--red-dim); }
-
-.error-block {
-  display: none;
-  margin-top: 32px;
-  padding: 16px 20px;
-  border: 1px solid var(--red-dim);
-  border-left: 2px solid var(--red);
-  background: #030303;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.7rem, 2vw, 0.78rem);
-  color: var(--red);
-  animation: fadeIn 0.4s ease both;
-}
-.error-block.show { display: block; }
-.error-block strong {
-  display: block;
-  font-size: clamp(0.55rem, 1.5vw, 0.6rem);
-  letter-spacing: 0.2em;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.results-block {
-  display: none;
-  margin-top: 56px;
-  animation: fadeIn 0.6s ease both;
-}
-.results-block.show { display: block; }
-
-.profile-strip {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin-bottom: 40px;
-  position: relative;
-  flex-wrap: wrap;
-  row-gap: 16px;
-}
-.profile-strip::before {
-  content: '';
-  position: absolute;
-  bottom: -20px; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, var(--red) 0%, #1a1a1a 60%, transparent);
-}
-
-.avatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-.avatar-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 1px solid var(--red);
-  pointer-events: none;
-}
-.avatar-wrap::after {
-  content: '';
-  position: absolute;
-  top: -3px; right: -3px;
-  width: 7px; height: 7px;
-  background: var(--red);
-}
-.profile-avatar {
-  display: block;
-  width: clamp(40px, 8vw, 52px);
-  height: clamp(40px, 8vw, 52px);
-  object-fit: cover;
-  filter: grayscale(100%) contrast(1.2);
-  transition: filter 0.3s;
-}
-.profile-avatar:hover { filter: grayscale(0%); }
-
-.profile-info {
-  padding-left: 20px;
-  border-left: 1px solid #111;
-  margin-left: 16px;
-  flex: 1;
-  min-width: 0;
-}
-.profile-handle {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 600;
-  font-size: clamp(1.1rem, 4vw, 1.4rem);
-  color: var(--white);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.profile-handle .at { color: var(--red); margin-right: 2px; }
-
-.profile-meta {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.58rem, 1.5vw, 0.65rem);
-  color: var(--muted);
-  margin-top: 4px;
-  letter-spacing: 0.08em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.profile-meta .sep { color: #1e1e1e; margin: 0 8px; }
-
-.profile-stats {
-  display: flex;
-  gap: clamp(12px, 4vw, 24px);
-  flex-shrink: 0;
-  margin-left: auto;
-  padding-left: 16px;
-}
-.stat-item { text-align: right; }
-.stat-num {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 600;
-  font-size: clamp(1.3rem, 4vw, 1.8rem);
-  line-height: 1;
-  color: var(--white);
-}
-.stat-num.red { color: var(--red); }
-.stat-label {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.55rem;
-  letter-spacing: 0.2em;
-  color: var(--muted);
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-
-.results-head {
-  display: flex;
-  align-items: baseline;
-  gap: 20px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
-.results-title {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 300;
-  font-size: clamp(0.62rem, 1.8vw, 0.7rem);
-  letter-spacing: 0.4em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.results-count {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.65rem;
-  color: var(--red);
-  margin-left: auto;
-  letter-spacing: 0.1em;
-}
-
-.table-wrap {
-  border: 1px solid #111;
-  border-top: 1px solid var(--red-dim);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.input-row-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.depth-bar {
-  display: flex;
-  gap: 1px;
-}
-
-.depth-btn {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 4px 12px;
-  background: transparent;
-  border: 1px solid #111;
-  color: #2a2a2a;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
-}
-
-.depth-btn:hover { border-color: #2a2a2a; color: #555; }
-.depth-btn.active { border-color: var(--red-dim); color: var(--red); background: rgba(232,0,15,0.04); }
-
-.pw-toggle {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  color: #2a2a2a;
-  font-size: 0.8rem;
-  cursor: pointer;
-  padding: 4px 6px;
-  transition: color 0.2s;
-  font-family: 'Share Tech Mono', monospace;
-  line-height: 1;
-}
-
-.pw-toggle:hover { color: var(--red); }
-
-.th-sort {
-  cursor: pointer;
-  user-select: none;
-  transition: color 0.15s;
-}
-
-.th-sort:hover { color: var(--white); }
-.th-sort.sort-active { color: var(--red); }
-
-.filter-bar {
-  display: flex;
-  gap: 1px;
-  margin-bottom: 12px;
-}
-
-.filter-btn {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.52rem, 1.5vw, 0.58rem);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  padding: 5px 14px;
-  background: transparent;
-  border: 1px solid #111;
-  color: #2a2a2a;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
-}
-
-.filter-btn:hover { border-color: #2a2a2a; color: #555; }
-.filter-btn.active { border-color: var(--red-dim); color: var(--red); background: rgba(232,0,15,0.04); }
-
-.limit-warning {
-  display: none;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.52rem, 1.5vw, 0.58rem);
-  letter-spacing: 0.12em;
-  color: var(--red-dim);
-  border: 1px solid #1a0002;
-  padding: 6px 12px;
-  margin-bottom: 12px;
-  background: rgba(232,0,15,0.03);
-}
-
-.table-empty {
-  padding: 20px 16px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.15em;
-  color: #1e1e1e;
-}
-
-.history-section {
-  margin-top: 48px;
-}
-
-.history-list {
-  border: 1px solid #0d0d0d;
-  border-top: 1px solid #1a1a1a;
-}
-
-.history-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #080808;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.history-row:last-child { border-bottom: none; }
-.history-row:hover { background: #060606; }
-.history-row:hover .history-login { color: var(--red); }
-
-.history-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 0;
-  object-fit: cover;
-  filter: grayscale(100%);
-  opacity: 0.5;
-  flex-shrink: 0;
-}
-
-.history-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.history-login {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.7rem, 2vw, 0.78rem);
-  color: var(--white);
-  transition: color 0.15s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.history-meta {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.52rem, 1.5vw, 0.56rem);
-  letter-spacing: 0.1em;
-  color: #2a2a2a;
-}
-
-.history-time {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.52rem;
-  letter-spacing: 0.1em;
-  color: #1e1e1e;
-  flex-shrink: 0;
-}
-
-.history-rescan {
-  background: transparent;
-  border: 1px solid #111;
-  color: #2a2a2a;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.7rem;
-  padding: 3px 8px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.2s, color 0.2s;
-  margin-left: 6px;
-}
-
-.history-rescan:hover { border-color: var(--red-dim); color: var(--red); }
-
-.history-empty {
-  padding: 14px 16px;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.15em;
-  color: #1a1a1a;
-}
-
-@media (max-width: 540px) {
-  .table-head,
-  .row {
-    grid-template-columns: 1fr 60px;
-  }
-  .table-head > div:nth-child(2),
-  .table-head > div:nth-child(3),
-  .row-name,
-  .row-repos {
-    display: none;
-  }
-}
-
-.table-head {
-  display: grid;
-  grid-template-columns: 1fr 140px 120px 60px;
-  padding: 8px 16px;
-  background: #040404;
-  border-bottom: 1px solid #111;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.52rem, 1.5vw, 0.58rem);
-  letter-spacing: 0.2em;
-  color: #222;
-  text-transform: uppercase;
-  min-width: 500px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 1fr 140px 120px 60px;
-  padding: clamp(10px, 2vw, 13px) 16px;
-  border-bottom: 1px solid #0a0a0a;
-  align-items: center;
-  transition: background 0.15s;
-  animation: rowSlide 0.35s ease both;
-  min-width: 500px;
-}
-.row:last-child { border-bottom: none; }
-.row:hover { background: #070707; }
-
-.row-email {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.72rem, 2vw, 0.82rem);
-  color: var(--white);
-  word-break: break-all;
-  transition: color 0.2s;
-  padding-right: 8px;
-}
-.row:hover .row-email { color: var(--red); }
-.row-email.dim { color: var(--muted); }
-
-.row-name {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.65rem, 1.8vw, 0.72rem);
-  color: #3a3a3a;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-right: 8px;
-}
-.row-repos {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.56rem, 1.5vw, 0.62rem);
-  color: #222;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-right: 8px;
-}
-.row-count {
-  text-align: right;
-  font-family: 'Oswald', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 300;
-  color: var(--muted);
-}
-.row-count.hot { color: var(--red); }
-
-.tag-nr {
-  display: inline-block;
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.5rem;
-  letter-spacing: 0.1em;
-  padding: 1px 5px;
-  border: 1px solid #1a1a1a;
-  color: #222;
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  margin-top: 20px;
-}
-
-.btn {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.58rem, 1.6vw, 0.65rem);
-  letter-spacing: 0.12em;
-  padding: clamp(12px, 2.5vw, 14px) clamp(10px, 2vw, 20px);
-  border: 1px solid #111;
-  background: #030303;
-  color: var(--muted);
-  cursor: crosshair;
-  text-transform: uppercase;
-  transition: all 0.2s;
-  text-align: center;
-  min-height: var(--touch-min);
-  -webkit-tap-highlight-color: transparent;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.btn:hover { border-color: var(--white); color: var(--white); }
-.btn.red-btn { border-color: var(--red-dim); color: var(--red); }
-.btn.red-btn:hover { background: var(--red); color: var(--black); }
-
-footer.footer {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  height: clamp(28px, 4vh, 40px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(60px, 10vw, 120px);
-  z-index: 5;
-}
-.footer-left, .footer-right {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: clamp(0.48rem, 1.4vw, 0.55rem);
-  letter-spacing: 0.2em;
-  color: #181818;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.footer-right span { color: var(--red-dim); }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes rowSlide {
-  from { opacity: 0; transform: translateX(-8px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-@keyframes shake {
-  0%,100% { transform: translateX(0); }
-  20%      { transform: translateX(-6px); }
-  40%      { transform: translateX(6px); }
-  60%      { transform: translateX(-4px); }
-  80%      { transform: translateX(4px); }
-}
-
-::-webkit-scrollbar       { width: 2px; height: 2px; }
-::-webkit-scrollbar-track { background: #000; }
-::-webkit-scrollbar-thumb { background: var(--red-dim); }
-
-@media (max-width: 768px) {
-  .vline-l2, .vline-r2 { display: none; }
-  .profile-stats { width: 100%; margin-left: 0; padding-left: 0; justify-content: flex-start; }
-  .stat-item { text-align: left; }
-  .actions { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 520px) {
-  .vline-l1 { left: 12px; }
-  .vline-r1 { right: 12px; }
-  .logo-sub { letter-spacing: 0.15em; }
-  .input-row { flex-wrap: wrap; }
-  .input-at  { padding: 10px 12px; order: 0; }
-  input[type="text"] { order: 1; flex-basis: calc(100% - 48px); }
-  .btn-scan {
-    order: 2;
-    flex-basis: 100%;
-    border-left: none;
-    border-top: 1px solid #1a1a1a;
-    padding: 14px 20px;
-    text-align: center;
-  }
-  .table-head { grid-template-columns: 1fr 50px; min-width: unset; }
-  .row        { grid-template-columns: 1fr 50px; min-width: unset; }
-  .table-head > *:nth-child(2),
-  .table-head > *:nth-child(3),
-  .row > *:nth-child(2),
-  .row > *:nth-child(3) { display: none; }
-  .actions { grid-template-columns: repeat(2, 1fr); }
-  footer.footer { padding: 0 32px; }
-  .footer-left { display: none; }
-}
-
-@media (max-width: 360px) {
-  .actions { grid-template-columns: 1fr; }
-  .profile-stats { display: none; }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  body, .btn-scan, .btn, .btn-auth { cursor: default; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
-
-<div id="authOverlay">
-  <div class="auth-box">
-    <div class="auth-corner tl"></div>
-    <div class="auth-corner tr"></div>
-    <div class="auth-corner bl"></div>
-    <div class="auth-corner br"></div>
-
-    <div class="auth-header">
-      <div class="auth-eyebrow">Restricted Access</div>
-      <div class="auth-logo"><span class="anti">Anti</span><span class="sec">Sec</span></div>
-    </div>
-    <div class="auth-underline"></div>
-
-    <div class="auth-step-wrap" id="authSteps">
-      <div class="auth-step">
-        <div class="auth-step-dot active" id="stepDot1">01</div>
-        <div class="auth-step-label">Verify</div>
-      </div>
-      <div class="auth-step-connector" id="stepLine1"></div>
-      <div class="auth-step">
-        <div class="auth-step-dot" id="stepDot2">02</div>
-        <div class="auth-step-label">Confirm</div>
-      </div>
-    </div>
-
-    <div id="step1">
-      <div class="auth-requirements">
-        <button class="auth-req-toggle" id="reqToggle" type="button">Requirements</button>
-        <div class="auth-req-body" id="reqBody">
-          // 1. Set your Discord display name to either:<br>
-          &nbsp;&nbsp;<strong>ᵃⁿᵗⁱ</strong> at the end &nbsp;→&nbsp; <span>YourNameᵃⁿᵗⁱ</span><br>
-          &nbsp;&nbsp;<strong>𝐴𝐧𝐭𝐢|</strong> at the start &nbsp;→&nbsp; <span>𝐴𝐧𝐭𝐢|YourName</span>
-        </div>
-      </div>
-
-      <div class="auth-label">Discord User ID</div>
-      <div class="auth-input-row">
-        <div class="auth-pw-icon">&#x25C6;</div>
-        <input type="text" id="userIdInput" placeholder="000000000000000000"
-               autocomplete="off" spellcheck="false" maxlength="20"
-               inputmode="numeric" pattern="\d*" />
-      </div>
-      <div class="auth-hint">// enter your 18-digit Discord user ID · right-click your profile → Copy User ID</div>
-
-      <button class="btn-auth" id="verifyBtn" type="button">
-        <span>Verify Identity</span>
-      </button>
-    </div>
-
-    <div id="step2" style="display:none;">
-      <div class="auth-confirm-status">
-        <div class="auth-confirm-pulse">Waiting for DM confirmation</div>
-        <div class="auth-confirm-countdown" id="confirmCountdown">// link expires in 10:00</div>
-      </div>
-
-      <div class="auth-hint" style="text-align:center;">
-        // check your Discord DMs · click the link sent by the bot<br>
-        // then return here and press Continue
-      </div>
-
-      <button class="btn-auth" id="checkConfirmBtn" type="button">
-        <span>I Clicked the Link — Continue</span>
-      </button>
-      <button class="btn-auth secondary" id="resendBtn" type="button">
-        <span>&#x21BA; Resend DM</span>
-      </button>
-      <button class="btn-auth secondary" id="backBtn" type="button">
-        <span>&#8592; Start Over</span>
-      </button>
-    </div>
-
-
-    <div class="auth-error" id="authError" role="alert" aria-live="assertive"></div>
-    <div class="auth-scanning" id="authScanning" aria-live="polite">
-      &#9654; Verifying...
-    </div>
-    <div class="auth-attempts" id="attemptsLabel" aria-live="polite"></div>
-
-    <div id="suspendedBox" style="display:none;">
-      <div class="suspended-icon">⊘</div>
-      <div class="suspended-title">Account Suspended</div>
-      <div class="suspended-body">
-        Your account has been permanently suspended from AntiSec tools.<br><br>
-        If you believe this is a mistake, contact server administration.
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<div class="vline vline-l1"></div>
-<div class="vline vline-l2"></div>
-<div class="vline vline-r1"></div>
-<div class="vline vline-r2"></div>
-<div class="hline hline-t"></div>
-<div class="hline hline-b"></div>
-
-<div class="corner corner-tl"></div>
-<div class="corner corner-tr"></div>
-<div class="corner corner-bl"></div>
-<div class="corner corner-br"></div>
-
-<footer class="footer">
-  <div class="footer-left">AntiSec · OSINT Division</div>
-  <div class="footer-right">Email Intelligence <span>v2.0</span></div>
-</footer>
+<div class="page-bg" aria-hidden="true"></div>
 
 <div class="wrap">
-
-  <div class="logo-block">
-    <div class="logo-eyebrow">Open Source Intelligence</div>
-    <div class="logo"><span class="anti">Anti</span><span class="sec">Sec</span></div>
-    <div class="logo-underline"></div>
-    <div class="logo-sub">
-      Email Recon<span class="slash">/</span>GitHub Intelligence<span class="slash">/</span>Identity Mapping
+  <div class="auth-bar" id="authBar">
+    <a class="brand-mark" href="#/">mono<span>/osint</span></a>
+    <div class="auth-right">
+      <div class="auth-user" id="authUser">
+        <img class="auth-avatar" id="authAvatar" src="" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <span class="auth-name" id="authName"></span>
+        <button class="auth-logout-btn" id="logoutBtn" type="button">Log out</button>
+      </div>
+      <button class="auth-login-btn" id="loginBtn" type="button" hidden>Log in with Discord</button>
     </div>
   </div>
 
-  <div id="accountBar" style="display:none; justify-content:flex-end; padding: 0 0 12px 0;">
-    <button class="btn" id="logoutBtn" type="button" style="font-size:0.72rem; padding:6px 16px; opacity:0.6;">
-      ⏏ Logout
-    </button>
+  <!-- ============ HOME PAGE ============ -->
+  <div class="tool-panel" id="toolHome">
+    <div class="home-hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="home-eyebrow"><span class="dot"></span>Open-source intelligence, run defensively</div>
+
+      <div class="home-identity">
+        <span class="word">mono</span>
+        <span class="tag">field console</span>
+      </div>
+      <p class="home-lede">Defensive OSINT.</p>
+
+      <form class="quick-scan" id="quickScanForm" role="search" autocomplete="off">
+        <div class="quick-scan-field">
+          <span class="quick-scan-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+          <input type="text" id="quickScanInput" placeholder="Email, username, IP or domain…" aria-label="Quick scan a target" spellcheck="false">
+          <button class="quick-scan-btn" id="quickScanBtn" type="submit">Scan</button>
+        </div>
+        <div class="quick-scan-chips" id="quickScanChips" aria-label="Try an example target">
+          <button class="quick-scan-chip" type="button" data-value="user@example.com">email</button>
+          <button class="quick-scan-chip" type="button" data-value="the_handle">username</button>
+          <button class="quick-scan-chip" type="button" data-value="203.0.113.10">ip</button>
+          <button class="quick-scan-chip" type="button" data-value="example.com">domain</button>
+        </div>
+      </form>
+
+      <div class="home-cta">
+        <a class="home-cta-btn" id="homeCtaBtn" href="#/toolkit">Open the toolkit</a>
+        <button class="home-cta-btn ghost" id="homeLoginBtn" type="button" hidden>Log in with Discord</button>
+      </div>
+
+    </div>
+
+    <div class="home-section reveal" id="homeToolkit">
+      <div class="home-section-head">
+        <div class="home-section-title">The toolkit</div>
+        <div class="home-section-sub">Filter by category to open a tool.</div>
+      </div>
+      <div class="toolkit-filter" id="toolkitFilter" role="tablist" aria-label="Filter tools by category">
+        <button class="filter-tab active" data-cat="all" type="button">All <span class="filter-count">10</span></button>
+        <button class="filter-tab" data-cat="recon" type="button">Recon <span class="filter-count">3</span></button>
+        <button class="filter-tab" data-cat="leaks" type="button">Leaks <span class="filter-count">3</span></button>
+        <button class="filter-tab" data-cat="location" type="button">Location <span class="filter-count">2</span></button>
+        <button class="filter-tab" data-cat="files" type="button">Files <span class="filter-count">1</span></button>
+        <button class="filter-tab" data-cat="history" type="button">History <span class="filter-count">1</span></button>
+      </div>
+      <div class="tool-grid" id="toolGrid">
+        <div class="toolkit-loading" id="toolkitLoading" aria-hidden="true">
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        </div>
+        <a class="tool-index" data-cat="recon" href="#/github-to-email">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6"/><path d="M16 6l5 6-5 6"/><path d="M13.5 4l-3 16"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">GitHub Scan</div>
+              <div class="tool-index-desc">Scan GitHub profiles for emails.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="leaks" href="#/emailbreach">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.2l8 5.5L20 7.2"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Breach Check</div>
+              <div class="tool-index-desc">Check an email across breaches.</div>
+            </div>
+            <div class="tool-index-cat">leaks</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="leaks" href="#/ip-exposure">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.8c0 4.4-3 7-7 8.5-4-1.5-7-4.1-7-8.5V5.8L12 3z"/><rect x="9.8" y="11" width="4.4" height="3.3" rx="0.8"/><path d="M11 11v-1.5a1 1 0 0 1 2 0V11"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">IP Exposure</div>
+              <div class="tool-index-desc">Find leaked creds for an IP.</div>
+            </div>
+            <div class="tool-index-cat">leaks</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="location" href="#/ip-lookup">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">IP Geolocation</div>
+              <div class="tool-index-desc">Geolocate and investigate any host.</div>
+            </div>
+            <div class="tool-index-cat">location</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="location" href="#/geo-to-address">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Reverse Geocode</div>
+              <div class="tool-index-desc">Latitude and longitude to address.</div>
+            </div>
+            <div class="tool-index-cat">location</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="recon" href="#/domain-lookup">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><circle cx="7" cy="7.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="7" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Domain Intel</div>
+              <div class="tool-index-desc">Registration, DNS, certificates.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="recon" href="#/username-search">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Handle Search</div>
+              <div class="tool-index-desc">A username's footprint across the web.</div>
+            </div>
+            <div class="tool-index-cat">recon</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="files" href="#/file-metadata">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M8.5 13h7M8.5 16h7"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">File Forensics</div>
+              <div class="tool-index-desc">Hashes, EXIF, forensics on a file.</div>
+            </div>
+            <div class="tool-index-cat">files</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <a class="tool-index" data-cat="history" href="#/activity">
+          <div class="tool-index-row">
+            <div class="tool-index-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h1.6M4 12h1.6M4 18h1.6"/><path d="M8.6 6h11M8.6 12h11M8.6 18h11"/></svg></div>
+            <div class="tool-index-body">
+              <div class="tool-index-title">Lookup History</div>
+              <div class="tool-index-desc">All your lookups, in one place.</div>
+            </div>
+            <div class="tool-index-cat">history</div>
+            <div class="tool-index-go">open</div>
+          </div>
+        </a>
+        <div class="state state--empty toolkit-empty" id="toolkitEmpty" style="display:none">
+          <div class="state-icon">∅</div>
+          <div class="state-title">No tools in this category</div>
+          <div class="state-desc">Try a different filter to see what's in the toolkit.</div>
+          <div class="state-actions"><button class="btn btn--ghost btn--sm" id="toolkitResetFilter" type="button">Show all</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-section reveal">
+      <div class="home-section-head">
+        <div class="home-section-title">Built for clean research</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8 10.5l4 4 4-4"/><path d="M4.5 19.5h15"/></svg></div>
+          <div>
+            <div class="feature-title">Export-ready results</div>
+            <div class="feature-desc">JSON, CSV, one-click copy — results in seconds.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-6 3 12 2-6H21"/></svg></div>
+          <div>
+            <div class="feature-title">Live activity log</div>
+            <div class="feature-desc">Every lookup logged on your own infra, per user.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></div>
+          <div>
+            <div class="feature-title">Real, current data</div>
+            <div class="feature-desc">Live breaches, WHOIS, DNS and geolocation.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/></svg></div>
+          <div>
+            <div class="feature-title">Always improving</div>
+            <div class="feature-desc">Modules kept current — the toolkit keeps growing.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-section reveal">
+      <div class="home-section-head">
+        <div class="home-section-title">The workflow</div>
+        <div class="home-section-sub">Target to export in three steps.</div>
+      </div>
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="workflow-no">01</div>
+          <div class="workflow-title">Choose a tool</div>
+          <div class="workflow-desc">Open the workspace for your target.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-no">02</div>
+          <div class="workflow-title">Run the scan</div>
+          <div class="workflow-desc">Drop in the target, watch live progress.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-no">03</div>
+          <div class="workflow-title">Export the result</div>
+          <div class="workflow-desc">Copy, JSON or CSV. Every run is logged.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="divider"><div class="divider-label">Target Acquisition</div></div>
+  <!-- ============ TOOL PAGE HEADER ============ -->
+  <div class="tool-page-head" id="toolPageHead">
+    <div class="tool-page-head-inner">
+      <div class="tool-breadcrumb"><a href="#/">Home</a><span class="bc-sep">/</span><span id="toolBreadcrumbName">Tool</span></div>
+      <div class="tool-page-head-row">
+        <div class="tool-page-identity">
+          <div class="tool-page-icon" id="toolPageIcon">·</div>
+          <div>
+            <div class="tool-page-title" id="toolPageTitle">Tool</div>
+            <div class="tool-page-cat" id="toolPageCat">Tool</div>
+          </div>
+        </div>
+        <div class="tool-page-actions" id="toolPageActions"></div>
+      </div>
+      <div class="tool-page-desc" id="toolPageDesc">A focused OSINT workflow.</div>
+      <div class="tool-page-meta">
+        <div class="tool-page-quick" id="toolPageQuick"></div>
+      </div>
+    </div>
+  </div>
 
-  <div class="input-section">
+  <div class="tool-nav" id="toolNav">
+    <a class="tool-tab" id="toolTabHome" data-tool="home" href="#/">Home</a>
+    <a class="tool-tab" id="toolTabGithub" data-tool="github" href="#/github-to-email">GitHub</a>
+    <a class="tool-tab" id="toolTabEmail" data-tool="email" href="#/emailbreach">Email</a>
+    <a class="tool-tab" id="toolTabIpExposure" data-tool="ipExposure" href="#/ip-exposure">IP Exposure</a>
+    <a class="tool-tab" id="toolTabIp" data-tool="ip" href="#/ip-lookup">IP Geo</a>
+    <a class="tool-tab" id="toolTabDomain" data-tool="domain" href="#/domain-lookup">Domain</a>
+    <a class="tool-tab" id="toolTabUsername" data-tool="username" href="#/username-search">Username</a>
+    <a class="tool-tab" id="toolTabFile" data-tool="file" href="#/file-metadata">File Forensics</a>
+    <a class="tool-tab" id="toolTabGeo" data-tool="geo" href="#/geo-to-address">Reverse Geocode</a>
+    <a class="tool-tab" id="toolTabHistory" data-tool="history" href="#/activity">History</a>
+  </div>
+
+  <div class="tool-panel active" id="toolGithub">
+  <div class="panel input-section">
+    <div class="panel-head">
+      <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6"/><path d="M16 6l5 6-5 6"/><path d="M13.5 4l-3 16"/></svg></div>
+      <div class="panel-head-body">
+        <div class="panel-head-title">GitHub Scan</div>
+        <div class="panel-head-sub">// pull emails from commits, repos and public profiles</div>
+      </div>
+      <div class="panel-head-tag">recon</div>
+    </div>
+    <div class="divider"><div class="divider-label">Target Acquisition</div></div>
     <div class="input-row-top">
       <div class="field-label">GitHub Username</div>
       <div class="depth-bar">
@@ -1432,40 +306,40 @@ footer.footer {
     </div>
     <div class="input-row">
       <div class="input-at">@</div>
-      <input type="text" id="usernameInput" placeholder="target_username"
+      <input type="text" id="githubInput" placeholder="target_username"
              autocomplete="off" spellcheck="false" autocapitalize="none"
              maxlength="39" pattern="[a-zA-Z0-9\-]+" />
       <button class="btn-scan" id="scanBtn" type="button">
         <span>Execute</span>
       </button>
     </div>
-    <div class="hint">// fast: 1 commit page/repo · deep: 5 pages — more emails, slower</div>
-  </div>
+    <div class="hint">// fast: 1 commit page/repo / deep: 5 pages — more emails, slower</div>
 
-  <div class="progress-block" id="progressBlock">
-    <div class="progress-head">
-      <div class="progress-status" id="statusText">Initializing...</div>
-      <div class="progress-pct" id="pctText">0%</div>
+    <div class="progress-block" id="progressBlock">
+      <div class="progress-head">
+        <div class="progress-status" id="statusText">Initializing...</div>
+        <div class="progress-pct" id="pctText">0%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-sub">
+        <div class="progress-sub-fill" id="subFill"></div>
+      </div>
+      <div class="log-block" id="logBlock" aria-live="polite"></div>
     </div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-    <div class="progress-sub">
-      <div class="progress-sub-fill" id="subFill"></div>
-    </div>
-    <div class="log-block" id="logBlock" aria-live="polite"></div>
-  </div>
 
-  <div class="error-block" id="errorBlock" role="alert">
-    <strong>// Error</strong>
-    <span id="errorMsg"></span>
+    <div class="error-block" id="errorBlock" role="alert">
+      <strong>// Error</strong>
+      <span id="errorMsg"></span>
+      <div id="errorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+    </div>
   </div>
 
   <div class="results-block" id="resultsBlock">
-
     <div class="profile-strip">
       <div class="avatar-wrap">
-        <img class="profile-avatar" id="pAvatar" src="" alt="Target avatar" />
+        <img class="profile-avatar" id="pAvatar" src="" alt="Target avatar" crossorigin="anonymous" referrerpolicy="no-referrer" />
       </div>
       <div class="profile-info">
         <div class="profile-handle"><span class="at">@</span><span id="pLogin"></span></div>
@@ -1483,7 +357,7 @@ footer.footer {
       </div>
     </div>
 
-    <div class="divider" style="margin-top:44px;margin-bottom:16px">
+    <div class="divider" style="margin-top:0;margin-bottom:16px">
       <div class="divider-label">Identified Addresses</div>
     </div>
 
@@ -1513,23 +387,758 @@ footer.footer {
     </div>
 
     <div class="actions">
-      <button class="btn red-btn" id="btnCopyEmails" type="button">&#x2398; <span id="lblTxt">Emails (.txt)</span></button>
-      <button class="btn"         id="btnCopyJSON"   type="button">&#x2398; <span id="lblJson">Export JSON</span></button>
-      <button class="btn"         id="btnCopyCSV"    type="button">&#x2398; <span id="lblCsv">Export CSV</span></button>
+      <button class="btn red-btn" id="btnCopyEmails" type="button">&#x2398; <span id="lblCopy">Copy Emails</span></button>
+      <button class="btn"         id="btnDownloadTxt" type="button">&#x2913; <span id="lblTxt">Download TXT</span></button>
+      <button class="btn"         id="btnCopyJSON"   type="button">&#x2913; <span id="lblJson">Export JSON</span></button>
+      <button class="btn"         id="btnCopyCSV"    type="button">&#x2913; <span id="lblCsv">Export CSV</span></button>
       <button class="btn"         id="btnNewScan"    type="button">&#x21BA; New Scan</button>
     </div>
-
   </div>
 
   <div class="history-section" id="historySection" style="display:none;">
-    <div class="divider" style="margin-bottom:16px;">
-      <div class="divider-label">Scan History</div>
-    </div>
+    <div class="history-head"><div class="history-head-label">Scan History</div><div class="history-head-meta" id="historyMeta">per user · server-side</div></div>
     <div class="history-list" id="historyList"></div>
+  </div>
+  </div><!-- /toolGithub -->
+
+  <div class="tool-panel" id="toolEmail">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.2l8 5.5L20 7.2"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">Breach Check</div>
+          <div class="panel-head-sub">// presence, domain intel and stealer-log exposure for one address</div>
+        </div>
+        <div class="panel-head-tag">leaks</div>
+      </div>
+      <div class="divider"><div class="divider-label">Email Footprint</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Email Address</div>
+        <div class="depth-tags">
+          <span class="depth-tag">presence</span>
+          <span class="depth-tag">intel</span>
+          <span class="depth-tag">exposure</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-at">@</div>
+        <input type="text" id="emailInput" placeholder="target@example.com"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="254" />
+        <button class="btn-scan" id="emailScanBtn" type="button"><span>Check</span></button>
+      </div>
+
+      <div class="progress-block" id="emailProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="emailStatusText">Initializing...</div>
+          <div class="progress-pct" id="emailPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="emailProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="emailSubFill"></div></div>
+        <div class="log-block" id="emailLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="emailErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="emailErrorMsg"></span>
+        <div id="emailErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="emailResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="emailAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span class="at"></span><span id="emailTarget"></span></div>
+          <div class="profile-meta" id="emailMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num red" id="emailFoundCount">&#8212;</div>
+            <div class="stat-label">Found</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="emailCheckedCount">&#8212;</div>
+            <div class="stat-label">Checked</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-summary" id="emailSummaryBlock" style="display:none;">
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Presence</div><div class="phase-val" id="emailPhasePresenceVal">—</div></div>
+        </div>
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Intelligence</div><div class="phase-val" id="emailPhaseIntelVal">—</div></div>
+        </div>
+        <div class="phase-chip">
+          <div class="phase-dot" data-state="pending"></div>
+          <div><div class="phase-label">Exposure</div><div class="phase-val" id="emailPhaseExposureVal">—</div></div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Account Presence</div></div>
+      <div class="results-head">
+        <div class="results-title">Email Footprint Report</div>
+        <div class="results-count" id="emailResultsCount"></div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" id="emailFilterAll" type="button">All</button>
+        <button class="filter-btn" id="emailFilterFound" type="button">Found</button>
+        <button class="filter-btn" id="emailFilterNotFound" type="button">Not Found</button>
+        <button class="filter-btn" id="emailFilterError" type="button">Errors</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head" style="grid-template-columns:minmax(160px,1fr) 140px 1fr 90px;min-width:560px;">
+          <div>Service</div><div>Status</div><div>Detail</div><div style="text-align:right">Category</div>
+        </div>
+        <div id="emailTableBody"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="emailIntelBlock" style="display:none;">
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Email Intelligence</div></div>
+      <div class="results-head">
+        <div class="results-title">Domain &amp; Mail Profile</div>
+        <div class="results-count" id="emailIntelMeta"></div>
+      </div>
+      <div class="kv-grid" id="emailIntelGrid"></div>
+      <div class="intel-posture" id="emailIntelPosture"></div>
+    </div>
+
+    <div class="results-block" id="emailExposureBlock" style="display:none;">
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Exposure &amp; Leaks</div></div>
+      <div class="results-head">
+        <div class="results-title">Stealer-Log Exposure</div>
+        <div class="results-count" id="emailExposureMeta"></div>
+      </div>
+      <div id="emailExposureBody"></div>
+      <div class="actions">
+        <button class="btn" id="emailBtnExposure" type="button">&#x21BB; Re-run Exposure</button>
+      </div>
+    </div>
+
+    <div class="actions email-shared-actions">
+      <button class="btn red-btn" id="emailBtnCopy" type="button">&#x2398; <span id="emailLblCopy">Copy Found</span></button>
+      <button class="btn" id="emailBtnTxt" type="button">&#x2913; <span id="emailLblTxt">Download TXT</span></button>
+      <button class="btn" id="emailBtnJson" type="button">&#x2913; <span id="emailLblJson">Export JSON</span></button>
+      <button class="btn" id="emailBtnCsv" type="button">&#x2913; <span id="emailLblCsv">Export CSV</span></button>
+      <button class="btn" id="emailBtnNew" type="button">&#x21BA; New Check</button>
+    </div>
+
+    <div class="history-section" id="emailHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">Email Check History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="emailHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolIpExposure">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.8c0 4.4-3 7-7 8.5-4-1.5-7-4.1-7-8.5V5.8L12 3z"/><rect x="9.8" y="11" width="4.4" height="3.3" rx="0.8"/><path d="M11 11v-1.5a1 1 0 0 1 2 0V11"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">IP Exposure</div>
+          <div class="panel-head-sub">// search indexed stealer-log credentials by IP address</div>
+        </div>
+        <div class="panel-head-tag">leaks</div>
+      </div>
+      <div class="divider"><div class="divider-label">IP Exposure</div></div>
+      <div class="input-row-top">
+        <div class="field-label">IP Address</div>
+        <div class="depth-tags">
+          <span class="depth-tag">stealer logs</span>
+          <span class="depth-tag">credential hits</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-at">IP</div>
+        <input type="text" id="ipExposureInput" placeholder="8.8.8.8"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="64" />
+        <button class="btn-scan" id="ipExposureScanBtn" type="button"><span>Search</span></button>
+      </div>
+      <div class="hint">// checks publicly indexed stealer-log hits for an IP</div>
+
+      <div class="progress-block" id="ipExposureProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="ipExposureStatusText">Initializing...</div>
+          <div class="progress-pct" id="ipExposurePctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="ipExposureProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="ipExposureSubFill"></div></div>
+        <div class="log-block" id="ipExposureLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="ipExposureErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="ipExposureErrorMsg"></span>
+        <div id="ipExposureErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="ipExposureResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="ipExposureAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="ipExposureTarget"></span></div>
+          <div class="profile-meta" id="ipExposureMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num red" id="ipExposureFoundCount">&#8212;</div>
+            <div class="stat-label">Hits</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="ipExposureTotalCount">&#8212;</div>
+            <div class="stat-label">In Index</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Log Hits</div></div>
+      <div class="results-head">
+        <div class="results-title">IP Exposure Report</div>
+        <div class="results-count" id="ipExposureResultsCount"></div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" id="ipExposureFilterAll" type="button">All</button>
+        <button class="filter-btn" id="ipExposureFilterOrigin" type="button">Origin</button>
+        <button class="filter-btn" id="ipExposureFilterSource" type="button">Source</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head exp-table-head" style="grid-template-columns:minmax(140px,1.4fr) minmax(110px,1fr) minmax(110px,1fr) minmax(130px,1fr) 110px;min-width:640px;">
+          <div>Origin</div><div>Login</div><div>Password</div><div>Posted</div><div>Source</div>
+        </div>
+        <div id="ipExposureTableBody"></div>
+      </div>
+      <div class="actions" style="justify-content:center;margin:14px 0;">
+        <button class="btn load-more-btn" id="ipExposureBtnMore" type="button" style="display:none;">Load more</button>
+      </div>
+      <div class="actions">
+        <button class="btn red-btn" id="ipExposureBtnCopy" type="button">&#x2398; <span id="ipExposureLblCopy">Copy Hits</span></button>
+        <button class="btn" id="ipExposureBtnTxt" type="button">&#x2913; <span id="ipExposureLblTxt">Download TXT</span></button>
+        <button class="btn" id="ipExposureBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="ipExposureBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="ipExposureBtnNew" type="button">&#x21BA; New Search</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="ipExposureHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">IP Exposure History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="ipExposureHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolIp">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">IP Geolocation</div>
+          <div class="panel-head-sub">// geolocate any IP or hostname, map the edge and read the network</div>
+        </div>
+        <div class="panel-head-tag">location</div>
+      </div>
+      <div class="divider"><div class="divider-label">IP Geolocation</div></div>
+      <div class="input-row-top">
+        <div class="field-label">IP Address or Hostname</div>
+        <div class="depth-tags">
+          <span class="depth-tag">geolocation</span>
+          <span class="depth-tag">asn</span>
+          <span class="depth-tag">reverse dns</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="ipInput" placeholder="8.8.8.8 or example.com"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="253" />
+        <button class="btn-scan" id="ipScanBtn" type="button"><span>Lookup</span></button>
+      </div>
+      <div class="hint">// resolves hostnames to an IP, geolocates it and runs a reverse-DNS check</div>
+
+      <div class="progress-block" id="ipProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="ipStatusText">Initializing...</div>
+          <div class="progress-pct" id="ipPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="ipProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="ipSubFill"></div></div>
+        <div class="log-block" id="ipLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="ipErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="ipErrorMsg"></span>
+        <div id="ipErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="ipResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="ipAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">IP</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="ipTarget"></span></div>
+          <div class="profile-meta" id="ipMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="ipValue">—</div>
+            <div class="stat-label">Address</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="ipType">—</div>
+            <div class="stat-label">Type</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="ipCountry">—</div>
+            <div class="stat-label">Country</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <img class="world-map" src="/world-map.svg" alt="World map showing the located target" />
+        <div class="map-grid"></div>
+        <div class="map-pin" id="ipMapPin">
+          <span class="pin-pulse"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-label" id="ipPinLabel"></span>
+        </div>
+        <div class="map-overlay" id="ipMapOverlay"></div>
+        <div class="map-empty" id="ipMapEmpty">// no geolocation coordinates for this target</div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Location & Network</div></div>
+      <div class="results-head">
+        <div class="results-title">Lookup Report</div>
+        <div class="results-count" id="ipResultsCount"></div>
+      </div>
+      <div class="cdn-note" id="ipCdnNote" style="display:none;"></div>
+      <div class="ip-report">
+        <div class="ip-grid" id="ipGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="ipBtnCopy" type="button">&#x2398; <span id="ipLblCopy">Copy</span></button>
+        <button class="btn" id="ipBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="ipBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="ipBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="ipBtnNew" type="button">&#x21BA; New Lookup</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="ipHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">IP Lookup History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="ipHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolDomain">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><circle cx="7" cy="7.2" r="0.9" fill="currentColor" stroke="none"/><circle cx="7" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">Domain Intel</div>
+          <div class="panel-head-sub">// registration, DNS records and certificate-transparency data</div>
+        </div>
+        <div class="panel-head-tag">recon</div>
+      </div>
+      <div class="divider"><div class="divider-label">Domain Intel</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Domain</div>
+        <div class="depth-tags">
+          <span class="depth-tag">whois</span>
+          <span class="depth-tag">dns</span>
+          <span class="depth-tag">certificates</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="domainInput" placeholder="example.com"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="253" />
+        <button class="btn-scan" id="domainScanBtn" type="button"><span>Lookup</span></button>
+      </div>
+      <div class="hint">// resolves RDAP/WHOIS registration, DNS records and certificate-transparency data</div>
+
+      <div class="progress-block" id="domainProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="domainStatusText">Initializing...</div>
+          <div class="progress-pct" id="domainPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="domainProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="domainSubFill"></div></div>
+        <div class="log-block" id="domainLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="domainErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="domainErrorMsg"></span>
+        <div id="domainErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="domainResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="domainAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">DNS</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="domainTarget"></span></div>
+          <div class="profile-meta" id="domainMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="domainStat1">—</div>
+            <div class="stat-label">Registrar</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="domainStat2">—</div>
+            <div class="stat-label">Subdomains</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Registration & Infrastructure</div></div>
+      <div class="results-head">
+        <div class="results-title">Domain Report</div>
+        <div class="results-count" id="domainResultsCount"></div>
+      </div>
+      <div class="ip-report">
+        <div class="ip-grid" id="domainGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="domainBtnCopy" type="button">&#x2398; <span id="domainLblCopy">Copy</span></button>
+        <button class="btn" id="domainBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="domainBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="domainBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="domainBtnNew" type="button">&#x21BA; New Lookup</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="domainHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">Domain Lookup History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="domainHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolUsername">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.2 7-6.2s7 2.6 7 6.2"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">Handle Search</div>
+          <div class="panel-head-sub">// check one username's footprint across public platforms</div>
+        </div>
+        <div class="panel-head-tag">recon</div>
+      </div>
+      <div class="divider"><div class="divider-label">Handle Search</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Username</div>
+        <div class="depth-tags">
+          <span class="depth-tag">45+ platforms</span>
+          <span class="depth-tag">presence check</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="usernameInput" placeholder="octocat"
+               autocomplete="off" spellcheck="false" autocapitalize="none"
+               maxlength="64" />
+        <button class="btn-scan" id="usernameScanBtn" type="button"><span>Search</span></button>
+      </div>
+      <div class="hint">// checks a username for existing accounts across public platforms</div>
+
+      <div class="progress-block" id="usernameProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="usernameStatusText">Initializing...</div>
+          <div class="progress-pct" id="usernamePctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="usernameProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="usernameSubFill"></div></div>
+        <div class="log-block" id="usernameLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="usernameErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="usernameErrorMsg"></span>
+        <div id="usernameErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="usernameResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="usernameAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">@</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="usernameTarget"></span></div>
+          <div class="profile-meta" id="usernameMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="usernameStat1">—</div>
+            <div class="stat-label">Found</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="usernameStat2">—</div>
+            <div class="stat-label">Platforms</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Platform Presence</div></div>
+      <div class="results-head">
+        <div class="results-title">Account Report</div>
+        <div class="results-count" id="usernameResultsCount"></div>
+      </div>
+      <div class="ip-report">
+        <div class="ip-grid" id="usernameGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="usernameBtnCopy" type="button">&#x2398; <span id="usernameLblCopy">Copy</span></button>
+        <button class="btn" id="usernameBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="usernameBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="usernameBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="usernameBtnNew" type="button">&#x21BA; New Search</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="usernameHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">Username Search History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="usernameHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolFile">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M8.5 13h7M8.5 16h7"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">File Forensics</div>
+          <div class="panel-head-sub">// extract EXIF, PDF metadata and a SHA-256 fingerprint from a file</div>
+        </div>
+        <div class="panel-head-tag">files</div>
+      </div>
+      <div class="divider"><div class="divider-label">File Forensics</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Upload File</div>
+        <div class="depth-tags">
+          <span class="depth-tag">images</span>
+          <span class="depth-tag">exif</span>
+          <span class="depth-tag">pdf</span>
+        </div>
+      </div>
+      <div class="dropzone" id="fileDropZone" tabindex="0" role="button" aria-label="File upload dropzone">
+        <div class="dropzone-icon">&#x2191;</div>
+        <div class="dropzone-label" id="fileDropLabel">// drop a file here or click to browse / images (EXIF) &amp; PDFs</div>
+      </div>
+      <input type="file" id="fileInput" hidden />
+      <div class="hint">// extracts EXIF (camera, GPS, dates), PDF metadata and a SHA-256 fingerprint / max 25 MB</div>
+
+      <div class="progress-block" id="fileProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="fileStatusText">Initializing...</div>
+          <div class="progress-pct" id="filePctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="fileProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="fileSubFill"></div></div>
+        <div class="log-block" id="fileLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="fileErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="fileErrorMsg"></span>
+        <div id="fileErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+
+      <div class="actions" style="margin-top:16px">
+        <button class="btn-scan" id="fileScanBtn" type="button"><span>Extract Metadata</span></button>
+      </div>
+    </div>
+
+    <div class="results-block" id="fileResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="fileAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">FILE</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="fileTarget"></span></div>
+          <div class="profile-meta" id="fileMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="fileStat1">—</div>
+            <div class="stat-label">Type</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="fileStat2">—</div>
+            <div class="stat-label">Size</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Intelligence Highlights</div></div>
+      <div class="badge-row" id="fileHighlights" style="margin-bottom:20px"></div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Extracted Metadata</div></div>
+      <div class="results-head">
+        <div class="results-title">File Report</div>
+        <div class="results-count" id="fileResultsCount"></div>
+      </div>
+      <div class="ip-report">
+        <div class="ip-grid" id="fileGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="fileBtnCopy" type="button">&#x2398; <span id="fileLblCopy">Copy</span></button>
+        <button class="btn" id="fileBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="fileBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="fileBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="fileBtnNew" type="button">&#x21BA; New File</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="fileHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">File Metadata History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="fileHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolGeo">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">Reverse Geocode</div>
+          <div class="panel-head-sub">// turn latitude and longitude into a structured street address</div>
+        </div>
+        <div class="panel-head-tag">location</div>
+      </div>
+      <div class="divider"><div class="divider-label">Reverse Geocode</div></div>
+      <div class="input-row-top">
+        <div class="field-label">Coordinates (Latitude, Longitude)</div>
+        <div class="depth-tags">
+          <span class="depth-tag">lat -90..90</span>
+          <span class="depth-tag">lon -180..180</span>
+        </div>
+      </div>
+      <div class="input-row" style="flex-wrap:wrap">
+        <div class="input-at" style="border-right:none;border-right:1px solid var(--border);">lat</div>
+        <input type="text" id="geoLat" placeholder="52.5200"
+               autocomplete="off" spellcheck="false" autocapitalize="none" inputmode="decimal"
+               maxlength="12" style="flex:1 1 120px;" />
+        <div class="input-at" style="border-left:1px solid var(--border);border-right:1px solid var(--border);">lon</div>
+        <input type="text" id="geoLon" placeholder="13.4050"
+               autocomplete="off" spellcheck="false" autocapitalize="none" inputmode="decimal"
+               maxlength="12" style="flex:1 1 120px;" />
+        <button class="btn-scan" id="geoScanBtn" type="button"><span>Resolve</span></button>
+      </div>
+      <div class="hint">// converts latitude/longitude into a structured street address via OpenStreetMap</div>
+
+      <div class="progress-block" id="geoProgressBlock">
+        <div class="progress-head">
+          <div class="progress-status" id="geoStatusText">Initializing...</div>
+          <div class="progress-pct" id="geoPctText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="geoProgressFill"></div></div>
+        <div class="progress-sub"><div class="progress-sub-fill" id="geoSubFill"></div></div>
+        <div class="log-block" id="geoLogBlock" aria-live="polite"></div>
+      </div>
+
+      <div class="error-block" id="geoErrorBlock" role="alert">
+        <strong>// Error</strong>
+        <span id="geoErrorMsg"></span>
+        <div id="geoErrorHint" style="margin-top:8px;font-size:0.72rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;"></div>
+      </div>
+    </div>
+
+    <div class="results-block" id="geoResultsBlock">
+      <div class="profile-strip">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" id="geoAvatar" style="display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.3rem;color:var(--text-muted);background:var(--bg-subtle);">GEO</div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-handle"><span id="geoTarget"></span></div>
+          <div class="profile-meta" id="geoMeta"></div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="geoStat1">—</div>
+            <div class="stat-label">Latitude</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="geoStat2">—</div>
+            <div class="stat-label">Longitude</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;margin-bottom:16px"><div class="divider-label">Resolved Address</div></div>
+      <div class="results-head">
+        <div class="results-title">Address Report</div>
+        <div class="results-count" id="geoResultsCount"></div>
+      </div>
+      <div class="ip-report">
+        <div class="ip-grid" id="geoGridBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="geoBtnCopy" type="button">&#x2398; <span id="geoLblCopy">Copy</span></button>
+        <button class="btn" id="geoBtnTxt" type="button">&#x2913; <span>Download TXT</span></button>
+        <button class="btn" id="geoBtnJson" type="button">&#x2913; <span>Export JSON</span></button>
+        <button class="btn" id="geoBtnCsv" type="button">&#x2913; <span>Export CSV</span></button>
+        <button class="btn" id="geoBtnNew" type="button">&#x21BA; New Search</button>
+      </div>
+    </div>
+
+    <div class="history-section" id="geoHistorySection" style="display:none;">
+      <div class="history-head"><div class="history-head-label">Geocode History</div><div class="history-head-meta">per user · server-side</div></div>
+      <div class="history-list" id="geoHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="tool-panel" id="toolHistory">
+    <div class="panel input-section">
+      <div class="panel-head">
+        <div class="panel-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h1.6M4 12h1.6M4 18h1.6"/><path d="M8.6 6h11M8.6 12h11M8.6 18h11"/></svg></div>
+        <div class="panel-head-body">
+          <div class="panel-head-title">Lookup History</div>
+          <div class="panel-head-sub">// every lookup you run across all tools, recorded server-side per account</div>
+        </div>
+        <div class="panel-head-tag">history</div>
+      </div>
+      <div class="divider"><div class="divider-label">Lookup History</div></div>
+      <div class="hint" style="margin-bottom:18px">// every lookup you run across all tools is recorded here / server-side / per account</div>
+      <div class="results-head">
+        <div class="results-title">Recent Activity</div>
+        <div class="results-count" id="activityCount"></div>
+      </div>
+      <div class="history-actions">
+        <button class="btn" id="activityRefresh" type="button">&#x21BB; Refresh</button>
+        <button class="btn" id="activityClear" type="button">&#x2613; Clear Log</button>
+      </div>
+      <div class="history-list" id="activityList">
+        <div class="history-empty">// no lookups yet — run a search to see it here</div>
+      </div>
+    </div>
   </div>
 
 </div>
 
-<script src="/app.js" defer></script>
+<script src="/ui.js?v=2" defer></script>
+<script src="/app.js?v=2" defer></script>
+<script src="/email-tool.js?v=2" defer></script>
+
+<script src="/ip-exposure-tool.js?v=2" defer></script>
+<script src="/ip-tool.js?v=2" defer></script>
+<script src="/domain-tool.js?v=2" defer></script>
+<script src="/username-tool.js?v=2" defer></script>
+<script src="/file-tool.js?v=2" defer></script>
+<script src="/geo-tool.js?v=2" defer></script>
+<script src="/history-tool.js?v=2" defer></script>
 </body>
 </html>
