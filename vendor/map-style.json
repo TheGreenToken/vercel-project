@@ -1,0 +1,189 @@
+{
+  "version": 8,
+  "name": "mono-black",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://tiles.openfreemap.org/planet"
+    }
+  },
+  "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#000000" }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "land",
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false]],
+      "paint": { "fill-color": "#121212" }
+    },
+    {
+      "id": "landcover_ice_shelf",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "maxzoom": 8,
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false], ["==", ["get", "subclass"], "ice_shelf"]],
+      "paint": { "fill-color": "#030303", "fill-opacity": 0.8 }
+    },
+    {
+      "id": "landcover_glacier",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "maxzoom": 8,
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false], ["==", ["get", "subclass"], "glacier"]],
+      "paint": { "fill-color": "#070707", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 0, 1, 8, 0.5] }
+    },
+    {
+      "id": "landuse_park",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false], ["==", ["get", "class"], "park"]],
+      "paint": { "fill-color": "#0c0c0c", "fill-opacity": 0.9 }
+    },
+    {
+      "id": "landuse_residential",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "maxzoom": 9,
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false], ["==", ["get", "class"], "residential"]],
+      "paint": { "fill-color": "#101010", "fill-opacity": 0.6 }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "filter": ["all", ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false], ["!=", ["get", "brunnel"], "tunnel"]],
+      "paint": { "fill-antialias": false, "fill-color": "#0a0a0a" }
+    },
+    {
+      "id": "waterway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "filter": ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
+      "paint": { "line-color": "#151515", "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 8, 1, 16, 6] }
+    },
+    {
+      "id": "water_name",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "filter": ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
+      "layout": {
+        "symbol-placement": "line",
+        "symbol-spacing": 500,
+        "text-field": ["case", ["has", "name:nonlatin"], ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]], ["coalesce", ["get", "name_en"], ["get", "name"]]],
+        "text-font": ["Noto Sans Regular"],
+        "text-rotation-alignment": "map",
+        "text-size": 12
+      },
+      "paint": { "text-color": "#ffffff", "text-halo-color": "#000000", "text-halo-width": 1.5 }
+    },
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 12,
+      "filter": ["match", ["geometry-type"], ["MultiPolygon", "Polygon"], true, false],
+      "paint": { "fill-antialias": true, "fill-color": "#181818", "fill-outline-color": "#0b0b0b" }
+    },
+    {
+      "id": "road_minor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 8,
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["match", ["get", "class"], ["minor", "service", "track"], true, false]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-opacity": 0.55, "line-width": ["interpolate", ["exponential", 1.55], ["zoom"], 13, 1, 20, 14] }
+    },
+    {
+      "id": "highway_path",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "path"]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-dasharray": [1.5, 1.5], "line-opacity": 0.45, "line-width": ["interpolate", ["exponential", 1.2], ["zoom"], 13, 1, 20, 8] }
+    },
+    {
+      "id": "highway_major_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["match", ["get", "class"], ["primary", "secondary", "tertiary", "trunk"], true, false]],
+      "layout": { "line-cap": "butt", "line-join": "miter" },
+      "paint": { "line-color": "#0d0d0d", "line-dasharray": [12, 0], "line-width": ["interpolate", ["exponential", 1.3], ["zoom"], 10, 3, 20, 23] }
+    },
+    {
+      "id": "highway_major_inner",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["match", ["get", "class"], ["primary", "secondary", "tertiary", "trunk"], true, false]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["exponential", 1.3], ["zoom"], 10, 2, 20, 18] }
+    },
+    {
+      "id": "highway_motorway_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 6,
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "motorway"]],
+      "layout": { "line-cap": "butt", "line-join": "miter" },
+      "paint": { "line-color": "#0d0d0d", "line-dasharray": [2, 0], "line-opacity": 1, "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 5.8, 0, 6, 3, 20, 44] }
+    },
+    {
+      "id": "highway_motorway_inner",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 6,
+      "filter": ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "motorway"]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-opacity": 1, "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 5.8, 0, 6, 2, 20, 32] }
+    },
+    {
+      "id": "boundary_admin0",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": ["all", ["==", ["get", "admin_level"], 2]],
+      "paint": { "line-color": "#ffffff", "line-opacity": 0.45, "line-width": 1.1, "line-dasharray": [3, 2] }
+    },
+    {
+      "id": "boundary_admin1",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "filter": ["all", ["==", ["get", "admin_level"], 4]],
+      "paint": { "line-color": "#ffffff", "line-opacity": 0.22, "line-width": 0.8 }
+    },
+    {
+      "id": "place",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "layout": {
+        "text-field": ["case", ["has", "name:nonlatin"], ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]], ["coalesce", ["get", "name_en"], ["get", "name"]]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 14, 10, 20]
+      },
+      "paint": { "text-color": "#ffffff", "text-halo-color": "#000000", "text-halo-width": 1.5 }
+    }
+  ]
+}
