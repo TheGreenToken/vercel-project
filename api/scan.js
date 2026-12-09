@@ -306,8 +306,7 @@ module.exports = async function handler(req, res) {
   if (Object.keys(body).some((k) => !allowed.has(k)))
     return res.status(400).json({ error: "Unexpected fields in request" });
 
-  // PimEyes face search (authenticated start/poll; the provider callback is
-  // handled above, before the session check).
+  // PimEyes face search (authenticated start/poll; the callback is handled above).
   if (body.action === "pimeyes") {
     return handlePimEyes(body, session, req, res);
   }
