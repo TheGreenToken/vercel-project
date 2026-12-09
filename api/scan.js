@@ -141,7 +141,7 @@ function parseCookies(req) {
 // PIMEYES_API_KEY env var and never reaches the browser. This route lives in
 // this file (not a new api/*.js) to stay within the Hobby plan's function cap.
 const PIMEYES_BASE = "https://api.pimeyesbot.com/api/v1/external";
-const PIMEYES_SOURCES = new Set(["PimEyesBot", "PimEyesBotFree", "VK", "VkOk2020", "VkOk2022", "TikTok", "ClubHouse", "PublicPerson", "FaceBook"]);
+const PIMEYES_SOURCES = new Set(["PimEyesBot", "PimEyesBotFree", "VK", "VkOk2020", "VkOk2022", "TikTok", "ClubHouse", "PublicPerson", "FaceBook", "Yandex"]);
 const PIMEYES_ID_RE = /^[a-f0-9]{24}$/;
 
 function getPimEyesKey() { return String(process.env.PIMEYES_API_KEY || "").trim(); }
@@ -170,6 +170,84 @@ function normalizePimItems(items) {
     created_at: sanitizeString(it.created_at, 40),
     quality: Number(it.quality) || 0,
   }));
+}
+
+// ---- Yandex Images reverse search (credit-free face/image lookup) ----
+// PimEyes itself exposes no free API, so this is the credit-free engine: it
+// runs a reverse image search on Yandex Images directly — no key, no credits,
+// unlimited. Runs synchronously (no callback/polling needed).
+const YANDEX_IMAGES = "https://yandex.com/images/search";
+
+async function yandexReverseSearch(imageBuffer) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 25000);
+  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+  try {
+    // Step 1: upload the image, Yandex returns the search URL in JSON.
+    const form = new FormData();
+    form.append("upfile", new Blob([imageBuffer], { type: "image/jpeg" }), "blob");
+    const r1 = await fetch(`${YANDEX_IMAGES}?rpt=imageview&format=json`, {
+      method: "POST",
+      body: form,
+      headers: { "User-Agent": UA, "Accept": "application/json, text/plain, */*" },
+      signal: ctrl.signal,
+    });
+    const t1 = await r1.text().catch(() => "");
+    let up = null;
+    try { up = JSON.parse(t1); } catch (_) {}
+    let query = "";
+    try {
+      const blocks = up && up.blocks;
+      if (Array.isArray(blocks)) {
+        const b = blocks.find((x) => x && x.params && typeof x.params.url === "string");
+        if (b) query = b.params.url;
+      }
+    } catch (_) {}
+    if (!query) return { ok: false, items: [], error: "Yandex upload did not return a search query." };
+
+    // Step 2: fetch the results page as JSON.
+    const r2 = await fetch(`${YANDEX_IMAGES}?${query}&format=json`, {
+      headers: { "User-Agent": UA, "Accept": "application/json, text/plain, */*" },
+      signal: ctrl.signal,
+    });
+    const t2 = await r2.text().catch(() => "");
+    let data = null;
+    try { data = JSON.parse(t2); } catch (_) {}
+
+    const items = [];
+    const seen = new Set();
+    function pushItem(src, thumb, title) {
+      const url = sanitizeString(src, 500);
+      if (!url || !/^https?:/i.test(url) || seen.has(url)) return;
+      seen.add(url);
+      items.push({
+        avatar: sanitizeString(thumb, 500),
+        source_url: url,
+        created_at: "",
+        quality: 0,
+      });
+    }
+    // Yandex returns results nested in blocks; walk them generically.
+    function walk(node) {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (typeof node.url === "string" && node.url.startsWith("http")) {
+        const thumb = node.thumb || node.img || node.origin || node.image || node.origin_url || "";
+        pushItem(node.url, thumb, node.title);
+      }
+      for (const k of Object.keys(node)) walk(node[k]);
+    }
+    if (data) walk(data);
+    return { ok: true, items };
+  } catch (_) {
+    return { ok: false, items: [], error: "Yandex reverse search failed. Try again in a moment." };
+  } finally { clearTimeout(t); }
+}
+
+function decodeImageBuffer(image) {
+  const m = /^data:image\/(jpeg|jpg|png|webp);base64,(.*)$/i.exec(image);
+  if (!m) return null;
+  try { return Buffer.from(m[2], "base64"); } catch (_) { return null; }
 }
 
 async function handlePimEyes(body, session, req, res) {
@@ -237,6 +315,26 @@ async function handlePimEyes(body, session, req, res) {
     return res.status(400).json({ error: "Upload a JPEG, PNG or WEBP image." });
   }
   const source = PIMEYES_SOURCES.has(body.source_channel) ? body.source_channel : "PimEyesBot";
+
+  // Yandex engine: credit-free reverse image search, runs synchronously.
+  if (source === "Yandex") {
+    const imgBuf = decodeImageBuffer(image);
+    if (!imgBuf) return res.status(400).json({ error: "Could not decode the uploaded image." });
+    const started = Date.now();
+    const y = await yandexReverseSearch(imgBuf);
+    if (!y.ok) return res.status(502).json({ error: y.error || "Yandex reverse search failed." });
+    await appendLookup(session.userId, makeEntry("pimeyes", "Yandex", y.items.length ? "found" : "none")).catch(() => {});
+    return res.status(200).json({
+      id: "yandex-" + crypto.randomBytes(6).toString("hex"),
+      status: "success",
+      source_channel: "Yandex",
+      start_at: new Date(started).toISOString(),
+      end_at: new Date().toISOString(),
+      items: normalizePimItems(y.items),
+      engine: "yandex",
+      creditFree: true,
+    });
+  }
 
   const host = String(req.headers["host"] || "");
   const callbackUrl = host ? `https://${host}/api/scan` : "";

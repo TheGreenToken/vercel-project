@@ -38,6 +38,7 @@
     { id: 'ClubHouse',     label: 'ClubHouse' },
     { id: 'PublicPerson',  label: 'PublicPerson' },
     { id: 'FaceBook',      label: 'Facebook' },
+    { id: 'Yandex',        label: 'Yandex Images — free, no credits' },
   ];
 
   let imageDataUrl = '';
@@ -221,6 +222,16 @@
       }
       log(`Search queued · id ${data.id}`, 'ok');
       try { window.dispatchEvent(new CustomEvent('mono:lookup-done', { detail: { tool: 'pimeyes', query: source, status: 'pending' } })); } catch (_) {}
+      // Credit-free Yandex engine returns results synchronously in this response.
+      if (data.status === 'success' && Array.isArray(data.items)) {
+        currentData = data;
+        setProgress(100, 'Complete');
+        const secs = Math.round((Date.now() - pollStart) / 1000);
+        log(`Done: ${(data.items || []).length} match(es) in ${secs}s · credit-free`, (data.items || []).length ? 'hit' : 'ok');
+        renderResults(data);
+        resultsBlock.classList.add('show');
+        return;
+      }
       const result = await pollResult(data.id);
       currentData = result;
       setProgress(100, 'Complete');
@@ -246,11 +257,12 @@
 
   function renderResults(d) {
     const items = Array.isArray(d.items) ? d.items : [];
+    const creditFree = d.creditFree === true;
     gridBody.innerHTML = '';
     resultsCount.textContent = `${items.length} match(es)`;
     resultsMeta.textContent = items.length
-      ? `${items.length} face matches found · similarity-ranked`
-      : 'No face matches found for this image';
+      ? `${items.length} web matches found · ${creditFree ? 'credit-free engine' : 'similarity-ranked'}`
+      : 'No matches found for this image';
 
     if (!items.length) {
       const empty = document.createElement('div');
@@ -279,11 +291,13 @@
         <div class="pimeyes-cell-top">
           <div class="pimeyes-thumb">${avatar}</div>
           <div class="pimeyes-cell-body">
-            <div class="ip-cell-label">Match ${idx + 1} · <span style="color:var(--text-faint);letter-spacing:0">${esc(it.created_at || 'unknown date')}</span></div>
+            <div class="ip-cell-label">Match ${idx + 1} · <span style="color:var(--text-faint);letter-spacing:0">${esc(it.created_at || 'reverse match')}</span></div>
             <div class="ip-cell-val">${src}</div>
             <div class="pimeyes-quality">
-              <div class="pimeyes-quality-bar"><div class="pimeyes-quality-fill" style="width:${q}%"></div></div>
-              <span class="pimeyes-quality-pct">${q}% similar</span>
+              ${creditFree
+                ? `<span class="pimeyes-quality-pct">visual match · free engine</span>`
+                : `<div class="pimeyes-quality-bar"><div class="pimeyes-quality-fill" style="width:${q}%"></div></div>
+              <span class="pimeyes-quality-pct">${q}% similar</span>`}
             </div>
           </div>
         </div>`;
